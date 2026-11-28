@@ -303,6 +303,7 @@ Il progetto usa agenti OpenCode di progetto (cartella `.opencode/agents/`) per a
 
 | Agente | Scopo | Quando usarlo |
 |---|---|---|
+| `orchestratore` | Agente principale impostato come `default_agent` in `.opencode/opencode.jsonc`: sceglie il subagent giusto in base alla richiesta e ne riassume il report | All'apertura della sessione, descrivendo il problema |
 | `phase-review` | Verifica i criteri di accettazione della fase corrente (compile, test, endpoint, migrazioni) e l'allineamento di `README.md`/`TODO.md`/OpenAPI con il repository; propone aggiornamenti senza applicarli | Fine di ogni fase |
 | `test-runner` | Esegue `.\mvnw.cmd test` sul modulo o sull'intero reactor, riassume fallimenti e flaky test | Prima di ogni commit/merge |
 | `api-contract` | Confronta i controller con la collection `postman/` e l'OpenAPI, segnalando drift su route/metodi/status/payload | Dopo modifiche agli endpoint |
@@ -310,9 +311,11 @@ Il progetto usa agenti OpenCode di progetto (cartella `.opencode/agents/`) per a
 | `security-review` | Controlla `permitAll`, validazione JWT, secret fuori dal repo, header/CORS e dipendenze vulnerabili | Prima di un merge in `dev` |
 | `release` | Propone, senza eseguire, il flusso di `VERSIONING.md` (feature → dev → prod, tag, backup); le operazioni git restano manuali | Solo dopo H2–H4 |
 
+I sei subagent sono richiamabili anche con i comandi slash di `.opencode/commands/`: `/test`, `/fase`, `/contratto`, `/migrazione`, `/sicurezza`, `/rilascio`. Ogni comando lancia l'agente corrispondente in background e gli passa `$ARGUMENTS` (modulo, fase, endpoint o altro contesto).
+
 > Gli agenti **propongono** modifiche e report; non spuntano checkbox né fanno merge automaticamente. La configurazione sara' versionata in `.opencode/` e documentata in `AGENTS.md`.
 >
-> **Stato:** agenti A+1-A+6 presenti in `.opencode/agents/`, `AGENTS.md` presente ed estensione documentazione di A+8 inclusa in `phase-review`; le checkbox A+1-A+8 restano da spuntare a cura dell'utente.
+> **Stato:** agenti A+1-A+8 e `orchestratore` presenti in `.opencode/agents/`, `default_agent` configurato, sei comandi slash in `.opencode/commands/` e `AGENTS.md` aggiornato; le checkbox A+1-A+8 restano da spuntare a cura dell'utente.
 
 ---
 
