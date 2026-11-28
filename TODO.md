@@ -27,8 +27,8 @@ Piano di lavoro ordinato in un flusso pulito e modulare per completare il backen
 
 ## Fase A+ — Agenti di automazione (fine A → inizio B)
 
-> Agenti OpenCode di progetto in `.opencode/agent/*.md` (con eventuali comandi in
-> `.opencode/command/*.md`), creati una sola volta a fine A e riusati da B in poi.
+> Agenti OpenCode di progetto in `.opencode/agents/*.md` (con eventuali comandi in
+> `.opencode/commands/*.md`), creati una sola volta a fine A e riusati da B in poi.
 > Ogni agente ha una sola responsabilità, output verificabile e non modifica il
 > codice senza conferma.
 
