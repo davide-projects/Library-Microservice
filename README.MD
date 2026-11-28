@@ -312,7 +312,7 @@ Il progetto usa agenti OpenCode di progetto (cartella `.opencode/agents/`) per a
 
 > Gli agenti **propongono** modifiche e report; non spuntano checkbox né fanno merge automaticamente. La configurazione sara' versionata in `.opencode/` e documentata in `AGENTS.md`.
 >
-> **Stato:** agenti A+1–A+6 presenti in `.opencode/agents/` e `AGENTS.md` presente; resta da fare solo l'estensione documentazione di A+8 su `phase-review`, come da `TODO.md`.
+> **Stato:** agenti A+1-A+6 presenti in `.opencode/agents/`, `AGENTS.md` presente ed estensione documentazione di A+8 inclusa in `phase-review`; le checkbox A+1-A+8 restano da spuntare a cura dell'utente.
 
 ---
 
