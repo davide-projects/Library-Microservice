@@ -32,8 +32,8 @@ Piano di lavoro ordinato in un flusso pulito e modulare per completare il backen
 > Ogni agente ha una sola responsabilità, output verificabile e non modifica il
 > codice senza conferma.
 
-- [ ] A+1. `phase-review`: verifica i criteri di accettazione della fase corrente (compile, test, endpoint, migrazioni) e propone l'aggiornamento dei checkbox in `TODO.md`, senza spuntarli autonomamente.
-- [ ] A+2. `test-runner`: esegue `.\mvnw.cmd test` sul modulo o sull'intero reactor, riassume test falliti/flaky e allega l'output; da usare a fine di ogni fase.
+- [x] A+1. `phase-review`: verifica i criteri di accettazione della fase corrente (compile, test, endpoint, migrazioni) e propone l'aggiornamento dei checkbox in `TODO.md`, senza spuntarli autonomamente.
+- [x] A+2. `test-runner`: esegue `.\mvnw.cmd test` sul modulo o sull'intero reactor, riassume test falliti/flaky e allega l'output; da usare a fine di ogni fase.
 - [ ] A+3. `api-contract`: confronta i controller con la collection `postman/` e con l'OpenAPI, segnala drift su route, metodi, status e payload e propone le modifiche.
 - [ ] A+4. `migration-guard`: valida le nuove migrazioni Flyway (numerazione `V*__*.sql` progressiva, coerenza con le entity JPA, `ddl-auto` solo `validate`).
 - [ ] A+5. `security-review`: controlla `permitAll`, validazione JWT, secret fuori dal repo, header/CORS e dipendenze vulnerabili; blocca il merge su findings critici.

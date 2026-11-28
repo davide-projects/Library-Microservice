@@ -312,7 +312,7 @@ Il progetto usa agenti OpenCode di progetto (cartella `.opencode/agents/`) per a
 
 > Gli agenti **propongono** modifiche e report; non spuntano checkbox né fanno merge automaticamente. La configurazione sara' versionata in `.opencode/` e documentata in `AGENTS.md`.
 >
-> **Stato:** `.opencode/agents/phase-review.md` presente (A+1); gli altri agenti e `AGENTS.md` sono pianificati nella Fase A+ di `TODO.md`.
+> **Stato:** `.opencode/agents/phase-review.md` (A+1) e `.opencode/agents/test-runner.md` (A+2) presenti; gli altri agenti e `AGENTS.md` sono pianificati nella Fase A+ di `TODO.md`.
 
 ---
 
