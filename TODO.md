@@ -36,7 +36,7 @@ Piano di lavoro ordinato in un flusso pulito e modulare per completare il backen
 - [x] A+2. `test-runner`: esegue `.\mvnw.cmd test` sul modulo o sull'intero reactor, riassume test falliti/flaky e allega l'output; da usare a fine di ogni fase.
 - [x] A+3. `api-contract`: confronta i controller con la collection `postman/` e con l'OpenAPI, segnala drift su route, metodi, status e payload e propone le modifiche.
 - [x] A+4. `migration-guard`: valida le nuove migrazioni Flyway (numerazione `V*__*.sql` progressiva, coerenza con le entity JPA, `ddl-auto` solo `validate`).
-- [ ] A+5. `security-review`: controlla `permitAll`, validazione JWT, secret fuori dal repo, header/CORS e dipendenze vulnerabili; blocca il merge su findings critici.
+- [x] A+5. `security-review`: controlla `permitAll`, validazione JWT, secret fuori dal repo, header/CORS e dipendenze vulnerabili; blocca il merge su findings critici.
 - [ ] A+6. `release`: propone (senza eseguire) la sequenza di comandi del flusso di `VERSIONING.md` (commit su `feature`, merge in `dev`, merge `dev`→`prod`, tag `vX.Y.Z`, sync `backup`) solo dopo H2–H4; le operazioni git restano manuali.
 - [ ] A+7. Documentare gli agenti in `AGENTS.md` (scopo, quando invocarli, limiti) e verificare che non duplichino regole già presenti in `TODO.md` / `VERSIONING.md`.
 - [ ] A+8. `phase-review` — estensione documentazione: oltre ai criteri di accettazione, verifica che `README.md`, `TODO.md`, OpenAPI e struttura reale del repository siano allineati (sezioni, comandi, file citati) e propone le correzioni senza applicarle. Nessun nuovo agente: stesso ruolo, un controllo in più.
