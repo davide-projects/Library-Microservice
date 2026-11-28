@@ -299,7 +299,7 @@ Library-Microservice-Architecture/
 
 ## Agenti di automazione
 
-Il progetto usa agenti OpenCode di progetto (cartella `.opencode/agent/`) per automatizzare le procedure ripetute a ogni fase. Sono introdotti a fine Fase A e usati da Fase B in poi.
+Il progetto usa agenti OpenCode di progetto (cartella `.opencode/agents/`) per automatizzare le procedure ripetute a ogni fase. Sono introdotti a fine Fase A e usati da Fase B in poi.
 
 | Agente | Scopo | Quando usarlo |
 |---|---|---|
@@ -312,7 +312,7 @@ Il progetto usa agenti OpenCode di progetto (cartella `.opencode/agent/`) per au
 
 > Gli agenti **propongono** modifiche e report; non spuntano checkbox né fanno merge automaticamente. La configurazione sara' versionata in `.opencode/` e documentata in `AGENTS.md`.
 >
-> **Stato:** pianificati nella Fase A+ di `TODO.md`; `.opencode/` e `AGENTS.md` non sono ancora presenti nel repository.
+> **Stato:** agenti A+1-A+6 presenti in `.opencode/agents/`, `AGENTS.md` presente ed estensione documentazione di A+8 inclusa in `phase-review`; le checkbox A+1-A+8 restano da spuntare a cura dell'utente.
 
 ---
 
