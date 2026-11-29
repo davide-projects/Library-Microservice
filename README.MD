@@ -62,10 +62,10 @@ Tutte le chiamate instradate tramite il Gateway sulla porta `8080` richiedono un
 Authorization: Bearer <jwt>
 ```
 
-Il token si ottiene dall'endpoint di sviluppo del gateway (temporaneo: la dismissione e' prevista in Fase B, vedi `TODO.md` B1; l'emissione definitiva e' in `auth-service`, sezione *Auth Service*):
+Il token si ottiene da `POST /auth/login` sul servizio auth-service (l'emissione via endpoint di sviluppo `GET /auth/token` e' stata dismessa in Fase B, vedi `TODO.md` B1):
 
 ```bash
-curl http://localhost:8080/auth/token
+curl -X POST http://localhost:8080/auth/login
 ```
 
 Risposta:
@@ -399,7 +399,7 @@ I servizi leaf (book-service e member-service) non effettuano chiamate HTTP outg
 > ```
 > Authorization: Bearer <jwt>
 > ```
-> Ottieni un JWT con `curl http://localhost:8080/auth/token` oppure, in Postman, esegui la richiesta `Authentication > Get Token`.
+> Ottieni un JWT con `POST /auth/login` (auth-service) e usalo via gateway; l'endpoint di sviluppo `GET /auth/token` e' stato rimosso.
 
 ### Rate Limiter (book-service)
 
@@ -444,7 +444,7 @@ Il bulkhead limita le **chiamate concorrenti** (non la frequenza). Con Postman Ã
 2. Riavvia: `docker-compose restart book-service`
 3. Esegui in PowerShell:
    ```powershell
-   $token = (Invoke-RestMethod -Uri "http://localhost:8080/auth/token").token
+   $token = (Invoke-RestMethod -Uri "http://localhost:8080/auth/login").token
    $url = "http://localhost:8080/book"
    $headers = @{ Authorization = "Bearer $token" }
    1..15 | ForEach-Object -Parallel {

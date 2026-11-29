@@ -45,7 +45,7 @@ Piano di lavoro ordinato in un flusso pulito e modulare per completare il backen
 
 ## Fase B — Autorizzazione (gateway + servizi)
 
-- [ ] B1. Gateway: `SecurityWebFilterChain` + resource server JWT, rimozione dei `WebFilter` manuali (`BearerTokenFilter`, `AuthTokenFilter`) e dismissione dell'endpoint di sviluppo `GET /auth/token` (slittata dalla Fase A).
+- [x] B1. Gateway: `SecurityWebFilterChain` + resource server JWT, rimozione dei `WebFilter` manuali (`BearerTokenFilter`, `AuthTokenFilter`) e dismissione dell'endpoint di sviluppo `GET /auth/token` (slittata dalla Fase A).
 - [ ] B2. Validazione firma/scadenza/issuer/ruoli sul gateway.
 - [ ] B3. Regole di route: `ROLE_ADMIN` = CRUD completo + lettura audit; `ROLE_USER` = GET catalogo + prestiti propri.
 - [ ] B4. Servizi: `@EnableMethodSecurity` + `@PreAuthorize`, rimozione del `permitAll`.

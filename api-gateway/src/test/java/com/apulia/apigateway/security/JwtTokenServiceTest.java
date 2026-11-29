@@ -4,11 +4,6 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import com.microservice.identity.JwtIdentityParser;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.HttpStatus;
-import org.springframework.mock.http.server.reactive.MockServerHttpRequest;
-import org.springframework.mock.web.server.MockServerWebExchange;
-import org.springframework.web.server.WebFilterChain;
-import reactor.core.publisher.Mono;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
@@ -73,35 +68,5 @@ class JwtTokenServiceTest {
                 .compact();
 
         assertThat(service.isValid(token)).isFalse();
-    }
-
-    @Test
-    void missingHeaderReturns401() {
-        MockServerWebExchange exchange =
-                MockServerWebExchange.from(MockServerHttpRequest.get("/book"));
-
-        JwtProperties properties = properties();
-        new BearerTokenFilter(new JwtTokenService(properties), identityParser(properties))
-                .filter(exchange, e -> Mono.empty())
-                .block();
-
-        assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(exchange.getResponse().getHeaders().getFirst("WWW-Authenticate"))
-                .isEqualTo("Bearer");
-    }
-
-    @Test
-    void nonBearerHeaderReturns401() {
-        MockServerWebExchange exchange = MockServerWebExchange.from(
-                MockServerHttpRequest.get("/book").header("Authorization", "Basic abc"));
-
-        JwtProperties properties = properties();
-        new BearerTokenFilter(new JwtTokenService(properties), identityParser(properties))
-                .filter(exchange, e -> Mono.empty())
-                .block();
-
-        assertThat(exchange.getResponse().getStatusCode()).isEqualTo(HttpStatus.UNAUTHORIZED);
-        assertThat(exchange.getResponse().getHeaders().getFirst("WWW-Authenticate"))
-                .isEqualTo("Bearer");
     }
 }
