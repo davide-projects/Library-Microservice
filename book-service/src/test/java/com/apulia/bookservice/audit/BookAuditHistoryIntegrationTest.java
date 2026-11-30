@@ -1,6 +1,7 @@
 package com.apulia.bookservice.audit;
 
 import com.apulia.bookservice.model.Book;
+import com.apulia.bookservice.repository.BookRepository;
 import com.microservice.audit.AuditAutoConfiguration;
 import com.microservice.audit.AuditRevision;
 import com.microservice.audit.EnversAuditService;
@@ -43,6 +44,9 @@ class BookAuditHistoryIntegrationTest {
     private EnversAuditService enversAuditService;
 
     @Autowired
+    private BookRepository bookRepository;
+
+    @Autowired
     private PlatformTransactionManager transactionManager;
 
     @Test
@@ -50,9 +54,12 @@ class BookAuditHistoryIntegrationTest {
         TransactionTemplate transaction = new TransactionTemplate(transactionManager);
         Integer bookId = transaction.execute(status -> {
             Book book = new Book("Title", "Author", "Publisher");
-            entityManager.persist(book);
-            entityManager.flush();
-            return book.getId();
+            Book savedBook = bookRepository.saveAndFlush(book);
+            assertThat(savedBook.getCreatedAt()).isNotNull();
+            assertThat(savedBook.getUpdatedAt()).isNotNull();
+            assertThat(savedBook.getCreatedBy()).isEqualTo("system");
+            assertThat(savedBook.getUpdatedBy()).isEqualTo("system");
+            return savedBook.getId();
         });
 
         transaction.executeWithoutResult(status -> {
@@ -63,11 +70,19 @@ class BookAuditHistoryIntegrationTest {
 
         List<AuditRevision<Book>> revisions = transaction.execute(
                 status -> enversAuditService.getRevisions(Book.class, bookId));
+        List<Book> visibleBooks = transaction.execute(
+                status -> bookRepository.findAllForVisibility(false));
+        List<Book> allBooks = transaction.execute(
+                status -> bookRepository.findAllForVisibility(true));
 
         assertThat(revisions).hasSize(2);
         assertThat(revisions.get(0).revisionType()).isEqualTo(RevisionType.ADD);
         assertThat(revisions.get(1).revisionType()).isEqualTo(RevisionType.MOD);
         assertThat(revisions.get(1).entity().getDeletedAt()).isNotNull();
+        assertThat(revisions.get(1).entity().getUpdatedAt()).isNotNull();
+        assertThat(revisions.get(1).entity().getUpdatedBy()).isEqualTo("system");
+        assertThat(visibleBooks).isEmpty();
+        assertThat(allBooks).extracting(Book::getId).containsExactly(bookId);
     }
 
     @TestConfiguration

@@ -9,9 +9,11 @@ COPY mvnw .
 COPY .mvn .mvn
 COPY pom.xml .
 COPY identity-common identity-common
+COPY security-audit security-audit
 COPY auth-service auth-service
 # Il parent pom dichiara tutti i moduli del reactor: servono i loro pom perché Maven
 # possa validare il progetto, anche se -pl auth-service li esclude dalla compilazione.
+COPY audit-common/pom.xml audit-common/pom.xml
 COPY config-server/pom.xml config-server/pom.xml
 COPY book-service/pom.xml book-service/pom.xml
 COPY member-service/pom.xml member-service/pom.xml
