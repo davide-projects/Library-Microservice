@@ -321,12 +321,13 @@ I sei subagent sono richiamabili anche con i comandi slash di `.opencode/command
 
 ## Test
 
-La suite usa **JUnit 5 + Mockito + AssertJ** con Spring Boot Test (`MockMvc` per il contratto HTTP, `@DataJpaTest` su H2 per la persistenza).
+La suite usa **JUnit 5 + Mockito + AssertJ** con Spring Boot Test (`MockMvc` per i servizi servlet, `WebTestClient` per il gateway reattivo, `@DataJpaTest` su H2 per la persistenza).
 
 | Modulo | Cosa copre |
 |---|---|
 | `auth-service` | Generazione/validazione JWT, encoding BCrypt, login valido e non valido, refresh con rotazione, revoca `jti`, contratto HTTP |
 | `identity-common` | Parsing e validazione del token nei servizi downstream |
+| `api-gateway` | Autorizzazione B6: 401 senza token e con token scaduto, 403 con ruolo insufficiente, 200 con ruolo corretto |
 | `book-service`, `member-service`, `loan-service` | Pattern di resilienza (rate limiter, bulkhead, circuit breaker) |
 
 ### Esecuzione
@@ -347,6 +348,8 @@ La suite usa **JUnit 5 + Mockito + AssertJ** con Spring Boot Test (`MockMvc` per
 ### Configurazione di test
 
 `auth-service/src/test/resources/` isola i test dall'infrastruttura: il Config Server e' disattivato (`spring.config.import=`, `spring.cloud.config.enabled=false`) e il database e' H2 in memoria con Flyway disabilitato e `ddl-auto: create-drop`. Il contratto `security.jwt` (issuer, secret, TTL) e' dichiarato in `application-test.yml`, perche' nei test `config-repo/` non esiste.
+
+`api-gateway/src/test/resources/application.yml` disattiva analogamente il Config Server: i test di autorizzazione non caricano `config-repo/` e usano un `JwtProperties` di test con secret e issuer propri.
 
 > Nota ambiente: su JDK successivi al 24 Mockito non riesce a strumentare classi concrete (Byte Buddy si ferma a Java 24). I test usano mock di **interfacce** e oggetti reali per le classi di dominio, quindi girano senza flag JVM aggiuntivi.
 

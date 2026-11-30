@@ -14,7 +14,6 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtReactiveAuthenticationManager;
@@ -54,30 +53,34 @@ public class SecurityConfig {
     public ReactiveJwtDecoder reactiveJwtDecoder() {
         SecretKey key = Keys.hmacShaKeyFor(properties.getSecret().getBytes(StandardCharsets.UTF_8));
         return token -> Mono.fromCallable(() -> {
-            Jws<Claims> jws = Jwts.parser()
-                    .verifyWith(key)
-                    .requireIssuer(properties.getIssuer())
-                    .require(CLAIM_TYPE, ACCESS_TOKEN_TYPE)
-                    .build()
-                    .parseSignedClaims(token);
-            if (!HMAC_ALGORITHM.equals(jws.getHeader().getAlgorithm())) {
-                throw new BadJwtException("Access token con algoritmo diverso da HS256: rifiutato");
-            }
-            Claims claims = jws.getPayload();
+            try {
+                Jws<Claims> jws = Jwts.parser()
+                        .verifyWith(key)
+                        .requireIssuer(properties.getIssuer())
+                        .require(CLAIM_TYPE, ACCESS_TOKEN_TYPE)
+                        .build()
+                        .parseSignedClaims(token);
+                if (!HMAC_ALGORITHM.equals(jws.getHeader().getAlgorithm())) {
+                    throw new BadJwtException("Access token con algoritmo diverso da HS256: rifiutato");
+                }
+                Claims claims = jws.getPayload();
 
-            Date issuedAt = claims.getIssuedAt();
-            Date expiresAt = claims.getExpiration();
-            if (issuedAt == null || expiresAt == null) {
-                throw new BadJwtException("Access token senza iat o exp: rifiutato");
-            }
+                Date issuedAt = claims.getIssuedAt();
+                Date expiresAt = claims.getExpiration();
+                if (issuedAt == null || expiresAt == null) {
+                    throw new BadJwtException("Access token senza iat o exp: rifiutato");
+                }
 
-            Map<String, Object> headers = new LinkedHashMap<>();
-            headers.put("alg", String.valueOf(jws.getHeader().get("alg")));
-            Map<String, Object> claimMap = new LinkedHashMap<>();
-            for (Map.Entry<String, Object> entry : claims.entrySet()) {
-                claimMap.put(entry.getKey(), entry.getValue());
+                Map<String, Object> headers = new LinkedHashMap<>();
+                headers.put("alg", String.valueOf(jws.getHeader().get("alg")));
+                Map<String, Object> claimMap = new LinkedHashMap<>();
+                for (Map.Entry<String, Object> entry : claims.entrySet()) {
+                    claimMap.put(entry.getKey(), entry.getValue());
+                }
+                return new Jwt(token, issuedAt.toInstant(), expiresAt.toInstant(), headers, claimMap);
+            } catch (io.jsonwebtoken.JwtException | IllegalArgumentException e) {
+                throw new BadJwtException("Access token non valido o scaduto");
             }
-            return new Jwt(token, issuedAt.toInstant(), expiresAt.toInstant(), headers, claimMap);
         });
     }
 

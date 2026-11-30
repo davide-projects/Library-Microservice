@@ -50,7 +50,7 @@ Piano di lavoro ordinato in un flusso pulito e modulare per completare il backen
 - [x] B3. Regole di route: `ROLE_ADMIN` = CRUD completo + lettura audit; `ROLE_USER` = GET catalogo + prestiti propri.
 - [x] B4. Servizi: `@EnableMethodSecurity` + `@PreAuthorize`, rimozione del `permitAll`.
 - [x] B5. Verifica CORS, health check e aspetti di sicurezza residui.
-- [ ] B6. **Unit test**: 401 senza token, 403 ruolo insufficiente, 200 con ruolo corretto, scadenza token.
+- [x] B6. **Unit test**: 401 senza token, 403 ruolo insufficiente, 200 con ruolo corretto, scadenza token.
 
 ---
 
