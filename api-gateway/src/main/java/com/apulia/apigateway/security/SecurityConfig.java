@@ -7,6 +7,7 @@ import io.jsonwebtoken.security.Keys;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.core.GrantedAuthority;
@@ -85,6 +86,22 @@ public class SecurityConfig {
             .csrf(csrf -> csrf.disable())
             .authorizeExchange(exchanges -> exchanges
                 .pathMatchers("/actuator/**").permitAll()
+                .pathMatchers("/auth/**").permitAll()
+                .pathMatchers(HttpMethod.GET, "/book", "/book/**").hasAnyRole("ADMIN", "USER")
+                .pathMatchers(HttpMethod.POST, "/book", "/book/**").hasRole("ADMIN")
+                .pathMatchers(HttpMethod.PUT, "/book", "/book/**").hasRole("ADMIN")
+                .pathMatchers(HttpMethod.PATCH, "/book", "/book/**").hasRole("ADMIN")
+                .pathMatchers(HttpMethod.DELETE, "/book", "/book/**").hasRole("ADMIN")
+                .pathMatchers(HttpMethod.GET, "/members", "/members/**").hasRole("ADMIN")
+                .pathMatchers(HttpMethod.POST, "/members", "/members/**").hasRole("ADMIN")
+                .pathMatchers(HttpMethod.PUT, "/members", "/members/**").hasRole("ADMIN")
+                .pathMatchers(HttpMethod.PATCH, "/members", "/members/**").hasRole("ADMIN")
+                .pathMatchers(HttpMethod.DELETE, "/members", "/members/**").hasRole("ADMIN")
+                .pathMatchers(HttpMethod.GET, "/loans", "/loans/**").hasAnyRole("ADMIN", "USER")
+                .pathMatchers(HttpMethod.POST, "/loans", "/loans/**").hasRole("ADMIN")
+                .pathMatchers(HttpMethod.PUT, "/loans", "/loans/**").hasRole("ADMIN")
+                .pathMatchers(HttpMethod.PATCH, "/loans", "/loans/**").hasRole("ADMIN")
+                .pathMatchers(HttpMethod.DELETE, "/loans", "/loans/**").hasRole("ADMIN")
                 .anyExchange().authenticated())
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.authenticationManager(authenticationManager)));
         return http.build();
