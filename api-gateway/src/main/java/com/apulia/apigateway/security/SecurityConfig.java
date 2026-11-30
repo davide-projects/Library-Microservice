@@ -37,6 +37,7 @@ public class SecurityConfig {
     private static final String CLAIM_TYPE = "typ";
     private static final String CLAIM_ROLES = "roles";
     private static final String ACCESS_TOKEN_TYPE = "ACCESS";
+    private static final String HMAC_ALGORITHM = "HS256";
 
     private final JwtProperties properties;
 
@@ -59,6 +60,9 @@ public class SecurityConfig {
                     .require(CLAIM_TYPE, ACCESS_TOKEN_TYPE)
                     .build()
                     .parseSignedClaims(token);
+            if (!HMAC_ALGORITHM.equals(jws.getHeader().getAlgorithm())) {
+                throw new BadJwtException("Access token con algoritmo diverso da HS256: rifiutato");
+            }
             Claims claims = jws.getPayload();
 
             Date issuedAt = claims.getIssuedAt();
@@ -85,7 +89,7 @@ public class SecurityConfig {
         http
             .csrf(csrf -> csrf.disable())
             .authorizeExchange(exchanges -> exchanges
-                .pathMatchers("/actuator/**").permitAll()
+                .pathMatchers("/actuator/health").permitAll()
                 .pathMatchers("/auth/**").permitAll()
                 .pathMatchers(HttpMethod.GET, "/book", "/book/**").hasAnyRole("ADMIN", "USER")
                 .pathMatchers(HttpMethod.POST, "/book", "/book/**").hasRole("ADMIN")

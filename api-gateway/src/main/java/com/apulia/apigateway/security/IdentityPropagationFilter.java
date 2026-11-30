@@ -22,7 +22,7 @@ import java.util.Optional;
  * token valido la richiesta prosegue senza identita'. Gli header sono metadati, la fonte
  * di verita' resta il token che ogni servizio rivalida.</p>
  *
- * <p>Gira dopo {@link BearerTokenFilter}, che ha gia' respinto i token non validi.</p>
+ * <p>Gira dopo il resource server JWT del gateway, che ha gia' respinto i token non validi.</p>
  */
 @Component
 @Order(10)

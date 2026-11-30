@@ -14,6 +14,7 @@ import javax.crypto.SecretKey;
 import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.JwtBuilder;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -28,6 +29,8 @@ import io.jsonwebtoken.security.Keys;
  */
 @Component
 public class JwtTokenProvider implements TokenProvider {
+
+    private static final String HMAC_ALGORITHM = "HS256";
 
     private final SecretKey key;
     private final String issuer;
@@ -55,12 +58,15 @@ public class JwtTokenProvider implements TokenProvider {
     @Override
     public Optional<TokenClaims> parse(String token, TokenType expectedType) {
         try {
-            Claims claims = Jwts.parser()
+            Jws<Claims> jws = Jwts.parser()
                     .verifyWith(key)
                     .requireIssuer(issuer)
                     .build()
-                    .parseSignedClaims(token)
-                    .getPayload();
+                    .parseSignedClaims(token);
+            if (!HMAC_ALGORITHM.equals(jws.getHeader().getAlgorithm())) {
+                return Optional.empty();
+            }
+            Claims claims = jws.getPayload();
 
             if (claims.getIssuedAt() == null || claims.getExpiration() == null) {
                 return Optional.empty();
@@ -109,7 +115,7 @@ public class JwtTokenProvider implements TokenProvider {
             builder.claim("uid", userId);
         }
 
-        String value = builder.signWith(key).compact();
+        String value = builder.signWith(key, Jwts.SIG.HS256).compact();
 
         return new IssuedToken(value, jti, now, expiresAt);
     }

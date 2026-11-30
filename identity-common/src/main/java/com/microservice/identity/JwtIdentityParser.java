@@ -1,6 +1,7 @@
 package com.microservice.identity;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
@@ -23,6 +24,7 @@ import java.util.Optional;
 public final class JwtIdentityParser {
 
     private static final String ACCESS_TOKEN_TYPE = "ACCESS";
+    private static final String HMAC_ALGORITHM = "HS256";
     private static final String TYPE_CLAIM = "typ";
     private static final String ROLES_CLAIM = "roles";
     private static final String USER_ID_CLAIM = "uid";
@@ -53,13 +55,16 @@ public final class JwtIdentityParser {
         }
 
         try {
-            Claims claims = Jwts.parser()
+            Jws<Claims> jws = Jwts.parser()
                     .verifyWith(key)
                     .requireIssuer(issuer)
                     .require(TYPE_CLAIM, ACCESS_TOKEN_TYPE)
                     .build()
-                    .parseSignedClaims(token)
-                    .getPayload();
+                    .parseSignedClaims(token);
+            if (!HMAC_ALGORITHM.equals(jws.getHeader().getAlgorithm())) {
+                return Optional.empty();
+            }
+            Claims claims = jws.getPayload();
 
             String username = claims.getSubject();
             Number userId = claims.get(USER_ID_CLAIM, Number.class);

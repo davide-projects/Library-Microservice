@@ -10,7 +10,7 @@ Il progetto e' composto da quattro microservizi indipendenti (identita' e tre di
 
 | Servizio | Descrizione | Porta interna | Health check | Accessibile dall'esterno |
 |---|---|---|---|---|---|
-| API Gateway | Gateway d'ingresso e autenticazione JWT (HS256) | `8080` | `/actuator/health` (richiede token) | **Si'** |
+| API Gateway | Gateway d'ingresso e autenticazione JWT (HS256) | `8080` | `/actuator/health` (pubblico, senza token) | **Si'** |
 | Config Server | Configurazione centralizzata (Spring Cloud Config) | `8888` | `/actuator/health` | Solo health check |
 | Auth Service | Identita': emissione, rotazione e revoca dei token JWT | `8084` | `/actuator/health` | No (instradamento dal gateway in Fase B) |
 | Book Service | Gestione del catalogo libri | `8081` | `/actuator/health` | No (solo via gateway) |
@@ -24,7 +24,7 @@ Il progetto e' composto da quattro microservizi indipendenti (identita' e tre di
 
 ## Health Check
 
-Ogni microservizio espone l'endpoint `/actuator/health` di Spring Boot Actuator (verifica database, disco, ping). Il Config Server e' accessibile sulla porta `8888`, mentre per i microservizi interni l'health check e' visibile solo dalla rete Docker interna (es. da config-server). L'API Gateway richiede il token di autenticazione anche per l'health check.
+Ogni microservizio espone l'endpoint `/actuator/health` di Spring Boot Actuator (verifica database, disco, ping). Il Config Server e' accessibile sulla porta `8888`, mentre per i microservizi interni l'health check e' visibile solo dalla rete Docker interna (es. da config-server). L'API Gateway espone `/actuator/health` come endpoint pubblico (`permitAll`), senza richiedere token; gli altri endpoint attuatori restano autenticati.
 
 ---
 
