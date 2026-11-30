@@ -4,6 +4,7 @@ import com.apulia.memberservice.model.Member;
 import com.apulia.memberservice.service.MemberService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -20,22 +21,26 @@ public class MemberController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<List<Member>> getAllMembers() {
         return ResponseEntity.ok(memberService.getAllMembers());
     }
 
     @GetMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Member> getMemberById(@PathVariable("id") Integer id) {
         return ResponseEntity.ok(memberService.getMemberById(id));
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Member> createMember(@Valid @RequestBody Member member) {
         Member created = memberService.createMember(member);
         return ResponseEntity.status(HttpStatus.CREATED).body(created);
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Member> updateMember(
             @PathVariable("id") Integer id,
             @Valid @RequestBody Member updatedMember
@@ -45,6 +50,7 @@ public class MemberController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteMember(@PathVariable("id") Integer id) {
         memberService.deleteMember(id);
         return ResponseEntity.noContent().build();

@@ -6,6 +6,7 @@ import com.apulia.bookservice.model.Book;
 import com.apulia.bookservice.service.BookService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -45,6 +46,7 @@ public class BookController {
     // GET ALL
     // -------------------------
     @GetMapping
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<List<BookDTO>> getAllBooks() {
         List<BookDTO> dtos = bookService.getAllBooks()
                 .stream()
@@ -58,6 +60,7 @@ public class BookController {
     // GET BY ID
     // -------------------------
     @GetMapping("/{id}")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<BookDTO> getBookById(@PathVariable("id") int id) {
         return ResponseEntity.ok(toDTO(bookService.getBookById(id)));
     }
@@ -66,6 +69,7 @@ public class BookController {
     // CREATE
     // -------------------------
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<BookDTO> addBook(@Valid @RequestBody BookDTO dto) {
         Book saved = bookService.addBook(toEntity(dto));
         URI location = URI.create("/book/" + saved.getId());
@@ -76,6 +80,7 @@ public class BookController {
     // UPDATE (PUT)
     // -------------------------
     @PutMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<BookDTO> updateBook(
             @PathVariable("id") int id,
             @Valid @RequestBody BookDTO dto) {
@@ -88,6 +93,7 @@ public class BookController {
     // PARTIAL UPDATE (PATCH)
     // -------------------------
     @PatchMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<BookDTO> patchBook(
             @PathVariable("id") int id,
             @Valid @RequestBody BookPatchDTO patch) {
@@ -100,6 +106,7 @@ public class BookController {
     // DELETE
     // -------------------------
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteBook(@PathVariable("id") int id) {
         bookService.deleteBook(id);
         return ResponseEntity.noContent().build();
@@ -109,6 +116,7 @@ public class BookController {
     // SEARCH
     // -------------------------
     @GetMapping("/search")
+    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
     public ResponseEntity<List<BookDTO>> searchBooks(
             // Queste righe qui servono per cercare i libri per titolo o autore
             @RequestParam(value = "title", required = false) String title,
