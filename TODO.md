@@ -60,7 +60,7 @@ Piano di lavoro ordinato in un flusso pulito e modulare per completare il backen
 - [x] C2. `MappedSuperclass` con `created_at` / `updated_at` / `created_by` / `updated_by` + `AuditorAware` basato sull'identità (dipende da A).
 - [x] C3. Migrazioni Flyway per le colonne temporali e di autore.
 - [x] C4. **Soft delete** (eliminazione logica) sul db relazionale: colonna `deleted_at` (nullable) su `book`, `members`, `loans` in una migrazione Flyway; le endpoint `DELETE` impostano `deleted_at` invece di rimuovere la riga.
-- [ ] C5. Filtri e coerenza del soft delete: liste/ricerche di default escludono i record eliminati (`deleted_at IS NULL`), il ruolo ADMIN può richiederli, regole di business (es. libro con prestito attivo non eliminabile, record eliminato non selezionabile in nuovi prestiti).
+- [x] C5. Filtri e coerenza del soft delete: liste/ricerche di default escludono i record eliminati (`deleted_at IS NULL`), il ruolo ADMIN può richiederli, regole di business (es. libro con prestito attivo non eliminabile, record eliminato non selezionabile in nuovi prestiti).
 - [ ] C6. Audit degli eventi di sicurezza (login ok/ko, accessi negati) come documenti su MongoDB.
 - [ ] C7. Endpoint di consultazione audit riservati al ruolo ADMIN (incluse le revisioni Envers generate dalle eliminazioni logiche).
 - [ ] C8. **Unit test**: interrogazione revisioni Envers, popolamento automatico dei campi di auditing, registrazione eventi, soft delete (record eliminato non compare nelle query e `deleted_at` è valorizzato).

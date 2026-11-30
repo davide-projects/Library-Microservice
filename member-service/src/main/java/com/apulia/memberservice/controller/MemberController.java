@@ -22,14 +22,17 @@ public class MemberController {
 
     @GetMapping
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<List<Member>> getAllMembers() {
-        return ResponseEntity.ok(memberService.getAllMembers());
+    public ResponseEntity<List<Member>> getAllMembers(
+            @RequestParam(defaultValue = "false") boolean includeDeleted) {
+        return ResponseEntity.ok(memberService.getAllMembers(includeDeleted));
     }
 
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
-    public ResponseEntity<Member> getMemberById(@PathVariable("id") Integer id) {
-        return ResponseEntity.ok(memberService.getMemberById(id));
+    public ResponseEntity<Member> getMemberById(
+            @PathVariable("id") Integer id,
+            @RequestParam(defaultValue = "false") boolean includeDeleted) {
+        return ResponseEntity.ok(memberService.getMemberById(id, includeDeleted));
     }
 
     @PostMapping

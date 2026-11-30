@@ -28,8 +28,15 @@ public class BookClient {
     }
 
     public BookClientDTO getBookById(Integer bookId) {
+        return getBookById(bookId, false);
+    }
+
+    public BookClientDTO getBookById(Integer bookId, boolean includeDeleted) {
         try {
             String url = bookServiceUrl + "/" + bookId;
+            if (includeDeleted) {
+                url += "?includeDeleted=true";
+            }
             return restTemplate.getForObject(url, BookClientDTO.class);
         } catch (HttpClientErrorException.NotFound e) {
             logger.error("Book not found for ID {}: {}", bookId, e.getMessage());

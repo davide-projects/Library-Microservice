@@ -46,9 +46,10 @@ public class BookController {
     // GET ALL
     // -------------------------
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public ResponseEntity<List<BookDTO>> getAllBooks() {
-        List<BookDTO> dtos = bookService.getAllBooks()
+    @PreAuthorize("hasRole('ADMIN') or (!#p0 and hasRole('USER'))")
+    public ResponseEntity<List<BookDTO>> getAllBooks(
+            @RequestParam(defaultValue = "false") boolean includeDeleted) {
+        List<BookDTO> dtos = bookService.getAllBooks(includeDeleted)
                 .stream()
                 .map(this::toDTO)
                 .toList();
@@ -60,9 +61,11 @@ public class BookController {
     // GET BY ID
     // -------------------------
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public ResponseEntity<BookDTO> getBookById(@PathVariable("id") int id) {
-        return ResponseEntity.ok(toDTO(bookService.getBookById(id)));
+    @PreAuthorize("hasRole('ADMIN') or (!#p1 and hasRole('USER'))")
+    public ResponseEntity<BookDTO> getBookById(
+            @PathVariable("id") int id,
+            @RequestParam(defaultValue = "false") boolean includeDeleted) {
+        return ResponseEntity.ok(toDTO(bookService.getBookById(id, includeDeleted)));
     }
 
     // -------------------------
@@ -116,13 +119,13 @@ public class BookController {
     // SEARCH
     // -------------------------
     @GetMapping("/search")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
+    @PreAuthorize("hasRole('ADMIN') or (!#p2 and hasRole('USER'))")
     public ResponseEntity<List<BookDTO>> searchBooks(
-            // Queste righe qui servono per cercare i libri per titolo o autore
             @RequestParam(value = "title", required = false) String title,
-            @RequestParam(value = "author", required = false) String author) {
+            @RequestParam(value = "author", required = false) String author,
+            @RequestParam(defaultValue = "false") boolean includeDeleted) {
 
-        List<BookDTO> dtos = bookService.searchByAuthorAndTitle(author, title)
+        List<BookDTO> dtos = bookService.searchByAuthorAndTitle(author, title, includeDeleted)
                 .stream()
                 .map(this::toDTO)
                 .toList();

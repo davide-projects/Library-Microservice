@@ -3,12 +3,15 @@ package com.apulia.bookservice.service;
 import com.apulia.bookservice.dto.BookPatchDTO;
 import com.apulia.bookservice.exception.BookNotFoundException;
 import com.apulia.bookservice.exception.SearchException;
+import com.apulia.bookservice.client.LoanServiceClient;
 import com.apulia.bookservice.model.Book;
 import com.apulia.bookservice.repository.BookRepository;
 import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
 
@@ -16,23 +19,41 @@ import java.util.List;
 public class BookService {
 
     private final BookRepository bookRepository;
+    private final LoanServiceClient loanServiceClient;
 
-    public BookService(BookRepository bookRepository){
+    public BookService(BookRepository bookRepository, LoanServiceClient loanServiceClient) {
         this.bookRepository = bookRepository;
+        this.loanServiceClient = loanServiceClient;
     }
 
     @Transactional(readOnly = true)
     @Bulkhead(name = "bookService")
     @RateLimiter(name = "bookService")
     public List<Book> getAllBooks() {
-        return bookRepository.findAll();
+        return getAllBooks(false);
+    }
+
+    @Transactional(readOnly = true)
+    @Bulkhead(name = "bookService")
+    @RateLimiter(name = "bookService")
+    public List<Book> getAllBooks(boolean includeDeleted) {
+        return bookRepository.findAllForVisibility(includeDeleted);
     }
 
     @Transactional(readOnly = true)
     @Bulkhead(name = "bookService")
     @RateLimiter(name = "bookService")
     public Book getBookById(Integer id) {
-        return bookRepository.findById(id)
+        return getBookById(id, false);
+    }
+
+    @Transactional(readOnly = true)
+    @Bulkhead(name = "bookService")
+    @RateLimiter(name = "bookService")
+    public Book getBookById(Integer id, boolean includeDeleted) {
+        return (includeDeleted
+                ? bookRepository.findById(id)
+                : bookRepository.findByIdAndDeletedAtIsNull(id))
                 .orElseThrow(() -> new BookNotFoundException(id));
     }
 
@@ -81,6 +102,10 @@ public class BookService {
     @RateLimiter(name = "bookService")
     public void deleteBook(int id) {
         Book existingBook = getBookById(id);
+        if (loanServiceClient.hasActiveLoan(id)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Book cannot be deleted while active loans exist");
+        }
         existingBook.markDeleted();
         bookRepository.save(existingBook);
     }
@@ -89,6 +114,13 @@ public class BookService {
     @Bulkhead(name = "bookService")
     @RateLimiter(name = "bookService")
     public List<Book> searchByAuthorAndTitle(String author, String title) {
+        return searchByAuthorAndTitle(author, title, false);
+    }
+
+    @Transactional(readOnly = true)
+    @Bulkhead(name = "bookService")
+    @RateLimiter(name = "bookService")
+    public List<Book> searchByAuthorAndTitle(String author, String title, boolean includeDeleted) {
 
         boolean hasAuthor = (author != null && !author.isBlank());
         boolean hasTitle  = (title != null && !title.isBlank());
@@ -100,14 +132,13 @@ public class BookService {
         List<Book> results;
 
         if (hasAuthor && !hasTitle) {
-            results = bookRepository.findByAuthorContainingIgnoreCase(author);
+            results = bookRepository.searchByAuthor(author, includeDeleted);
         }
         else if (!hasAuthor) {
-            results = bookRepository.findByTitleContainingIgnoreCase(title);
+            results = bookRepository.searchByTitle(title, includeDeleted);
         }
         else {
-            results = bookRepository
-                    .findByAuthorContainingIgnoreCaseAndTitleContainingIgnoreCase(author, title);
+            results = bookRepository.searchByAuthorAndTitle(author, title, includeDeleted);
         }
 
         if (results.isEmpty()) {

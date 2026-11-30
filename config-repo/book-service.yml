@@ -1,6 +1,10 @@
 server:
   port: 8081
 
+microservices:
+  loan-service:
+    url: http://loan-service:8083/loans
+
 resilience4j:
   bulkhead:
     configs:

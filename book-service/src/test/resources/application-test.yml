@@ -16,6 +16,10 @@ spring:
     basic:
       enabled: false
 
+microservices:
+  loan-service:
+    url: http://localhost:8083/loans
+
 springdoc:
   swagger-ui:
     enabled: false

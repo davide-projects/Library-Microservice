@@ -24,7 +24,17 @@ public class BookServiceClient {
     @CircuitBreaker(name = "bookService", fallbackMethod = "bookFallback")
     @Retry(name = "bookService")
     public BookClientDTO getBookById(Integer bookId) {
-        return bookClient.getBookById(bookId);
+        return bookClient.getBookById(bookId, false);
+    }
+
+    @CircuitBreaker(name = "bookService", fallbackMethod = "bookFallback")
+    @Retry(name = "bookService")
+    public BookClientDTO getBookById(Integer bookId, boolean includeDeleted) {
+        return bookClient.getBookById(bookId, includeDeleted);
+    }
+
+    public BookClientDTO bookFallback(Integer bookId, boolean includeDeleted, Throwable t) {
+        return bookFallback(bookId, t);
     }
 
     public BookClientDTO bookFallback(Integer bookId, Throwable t) {

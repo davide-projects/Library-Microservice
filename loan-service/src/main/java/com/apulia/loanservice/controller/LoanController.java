@@ -23,27 +23,39 @@ public class LoanController {
     }
 
     @GetMapping
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public ResponseEntity<List<Loan>> getAllLoans() {
-        return ResponseEntity.ok(loanService.getAllLoans());
+    @PreAuthorize("hasRole('ADMIN') or (!#p0 and hasRole('USER'))")
+    public ResponseEntity<List<Loan>> getAllLoans(
+            @RequestParam(defaultValue = "false") boolean includeDeleted) {
+        return ResponseEntity.ok(loanService.getAllLoans(includeDeleted));
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public ResponseEntity<Loan> getLoanById(@PathVariable("id") Integer id) {
-        return ResponseEntity.ok(loanService.getLoanById(id));
+    @PreAuthorize("hasRole('ADMIN') or (!#p1 and hasRole('USER'))")
+    public ResponseEntity<Loan> getLoanById(
+            @PathVariable("id") Integer id,
+            @RequestParam(defaultValue = "false") boolean includeDeleted) {
+        return ResponseEntity.ok(loanService.getLoanById(id, includeDeleted));
     }
 
     @GetMapping("/details")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public ResponseEntity<List<LoanDetailsDTO>> getLoanDetails() {
-        return ResponseEntity.ok(loanService.getLoanDetails());
+    @PreAuthorize("hasRole('ADMIN') or (!#p0 and hasRole('USER'))")
+    public ResponseEntity<List<LoanDetailsDTO>> getLoanDetails(
+            @RequestParam(defaultValue = "false") boolean includeDeleted) {
+        return ResponseEntity.ok(loanService.getLoanDetails(includeDeleted));
     }
 
     @GetMapping("/details/{id}")
-    @PreAuthorize("hasAnyRole('ADMIN', 'USER')")
-    public ResponseEntity<LoanDetailsDTO> getLoanDetailsById(@PathVariable("id") Integer id) {
-        return ResponseEntity.ok(loanService.getLoanDetailsById(id));
+    @PreAuthorize("hasRole('ADMIN') or (!#p1 and hasRole('USER'))")
+    public ResponseEntity<LoanDetailsDTO> getLoanDetailsById(
+            @PathVariable("id") Integer id,
+            @RequestParam(defaultValue = "false") boolean includeDeleted) {
+        return ResponseEntity.ok(loanService.getLoanDetailsById(id, includeDeleted));
+    }
+
+    @GetMapping("/active/{bookId}")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Boolean> hasActiveLoan(@PathVariable("bookId") Integer bookId) {
+        return ResponseEntity.ok(loanService.hasActiveLoanForBook(bookId));
     }
 
     @PostMapping

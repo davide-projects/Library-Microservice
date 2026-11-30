@@ -81,7 +81,8 @@ class LoanServiceResilienceTest {
         int bookId = 10;
         int memberId = 100;
 
-        when(loanRepository.findById(loanId)).thenReturn(Optional.of(createLoan(loanId, bookId, memberId)));
+        when(loanRepository.findByIdAndDeletedAtIsNull(loanId))
+                .thenReturn(Optional.of(createLoan(loanId, bookId, memberId)));
 
         bookServiceMock.stubFor(get(urlEqualTo("/book/" + bookId))
                 .willReturn(okJson("{\"id\":10,\"title\":\"Test Book\",\"author\":\"Author\",\"publisher\":\"Publisher\"}")));
@@ -102,7 +103,8 @@ class LoanServiceResilienceTest {
         int bookId = 10;
         int memberId = 100;
 
-        when(loanRepository.findById(loanId)).thenReturn(Optional.of(createLoan(loanId, bookId, memberId)));
+        when(loanRepository.findByIdAndDeletedAtIsNull(loanId))
+                .thenReturn(Optional.of(createLoan(loanId, bookId, memberId)));
 
         bookServiceMock.stubFor(get(urlEqualTo("/book/" + bookId))
                 .willReturn(aResponse().withStatus(404)));
@@ -116,7 +118,8 @@ class LoanServiceResilienceTest {
         int bookId = 10;
         int memberId = 100;
 
-        when(loanRepository.findById(loanId)).thenReturn(Optional.of(createLoan(loanId, bookId, memberId)));
+        when(loanRepository.findByIdAndDeletedAtIsNull(loanId))
+                .thenReturn(Optional.of(createLoan(loanId, bookId, memberId)));
 
         bookServiceMock.stubFor(get(urlEqualTo("/book/" + bookId))
                 .willReturn(aResponse().withStatus(500)));
@@ -130,7 +133,8 @@ class LoanServiceResilienceTest {
         int bookId = 10;
         int memberId = 100;
 
-        when(loanRepository.findById(loanId)).thenReturn(Optional.of(createLoan(loanId, bookId, memberId)));
+        when(loanRepository.findByIdAndDeletedAtIsNull(loanId))
+                .thenReturn(Optional.of(createLoan(loanId, bookId, memberId)));
 
         bookServiceMock.stubFor(get(urlEqualTo("/book/" + bookId))
                 .willReturn(okJson("{\"id\":10,\"title\":\"Test Book\",\"author\":\"Author\",\"publisher\":\"Publisher\"}")));
@@ -147,7 +151,8 @@ class LoanServiceResilienceTest {
         int memberId = 100;
 
         when(loanRepository.save(any(Loan.class))).thenReturn(createLoan(null, bookId, memberId));
-        when(loanRepository.findByBookIdAndReturnDateIsNull(bookId)).thenReturn(Optional.empty());
+        when(loanRepository.findByBookIdAndReturnDateIsNullAndDeletedAtIsNull(bookId))
+                .thenReturn(Optional.empty());
 
         bookServiceMock.stubFor(get(urlEqualTo("/book/" + bookId))
                 .willReturn(okJson("{\"id\":10,\"title\":\"Test Book\",\"author\":\"Author\",\"publisher\":\"Publisher\"}")));
@@ -176,7 +181,7 @@ class LoanServiceResilienceTest {
     void deleteLoan_shouldWork_withoutCallingExternalServices() {
         int loanId = 1;
         Loan loan = createLoan(loanId, 10, 100);
-        when(loanRepository.findById(loanId)).thenReturn(Optional.of(loan));
+        when(loanRepository.findByIdAndDeletedAtIsNull(loanId)).thenReturn(Optional.of(loan));
 
         loanService.deleteLoan(loanId);
 
@@ -186,11 +191,23 @@ class LoanServiceResilienceTest {
     }
 
     @Test
+    void getAllLoansExcludesDeletedRecordsUnlessExplicitlyRequested() {
+        when(loanRepository.findAllForVisibility(false)).thenReturn(List.of());
+        when(loanRepository.findAllForVisibility(true)).thenReturn(List.of());
+
+        assertThat(loanService.getAllLoans()).isEmpty();
+        assertThat(loanService.getAllLoans(true)).isEmpty();
+
+        verify(loanRepository).findAllForVisibility(false);
+        verify(loanRepository).findAllForVisibility(true);
+    }
+
+    @Test
     void returnBook_shouldWork_withoutCallingExternalServices() {
         int loanId = 1;
         Loan loan = createLoan(loanId, 10, 100);
         loan.setReturnDate(null);
-        when(loanRepository.findById(loanId)).thenReturn(Optional.of(loan));
+        when(loanRepository.findByIdAndDeletedAtIsNull(loanId)).thenReturn(Optional.of(loan));
         when(loanRepository.save(any(Loan.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
         Loan result = loanService.returnBook(loanId);

@@ -24,7 +24,17 @@ public class MemberServiceClient {
     @CircuitBreaker(name = "memberService", fallbackMethod = "memberFallback")
     @Retry(name = "memberService")
     public MemberDTO getMemberById(Integer memberId) {
-        return memberClient.getMemberById(memberId);
+        return memberClient.getMemberById(memberId, false);
+    }
+
+    @CircuitBreaker(name = "memberService", fallbackMethod = "memberFallback")
+    @Retry(name = "memberService")
+    public MemberDTO getMemberById(Integer memberId, boolean includeDeleted) {
+        return memberClient.getMemberById(memberId, includeDeleted);
+    }
+
+    public MemberDTO memberFallback(Integer memberId, boolean includeDeleted, Throwable t) {
+        return memberFallback(memberId, t);
     }
 
     public MemberDTO memberFallback(Integer memberId, Throwable t) {

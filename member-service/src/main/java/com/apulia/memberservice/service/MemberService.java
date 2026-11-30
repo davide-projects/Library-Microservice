@@ -22,13 +22,27 @@ public class MemberService {
     @Bulkhead(name = "memberService")
     @RateLimiter(name = "memberService")
     public List<Member> getAllMembers() {
-        return memberRepository.findAll();
+        return getAllMembers(false);
+    }
+
+    @Bulkhead(name = "memberService")
+    @RateLimiter(name = "memberService")
+    public List<Member> getAllMembers(boolean includeDeleted) {
+        return memberRepository.findAllForVisibility(includeDeleted);
     }
 
     @Bulkhead(name = "memberService")
     @RateLimiter(name = "memberService")
     public Member getMemberById(Integer id) {
-        return memberRepository.findById(id)
+        return getMemberById(id, false);
+    }
+
+    @Bulkhead(name = "memberService")
+    @RateLimiter(name = "memberService")
+    public Member getMemberById(Integer id, boolean includeDeleted) {
+        return (includeDeleted
+                ? memberRepository.findById(id)
+                : memberRepository.findByIdAndDeletedAtIsNull(id))
                 .orElseThrow(() -> new MemberNotFoundException("Member with ID " + id + " not found"));
     }
 

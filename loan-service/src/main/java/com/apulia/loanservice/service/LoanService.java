@@ -32,21 +32,38 @@ public class LoanService {
     // GET ALL
     @Transactional(readOnly = true)
     public List<Loan> getAllLoans() {
-        return loanRepository.findAll();
+        return getAllLoans(false);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Loan> getAllLoans(boolean includeDeleted) {
+        return loanRepository.findAllForVisibility(includeDeleted);
     }
 
     // GET BY ID
     @Transactional(readOnly = true)
     public Loan getLoanById(Integer id) {
-        return loanRepository.findById(id)
+        return getLoanById(id, false);
+    }
+
+    @Transactional(readOnly = true)
+    public Loan getLoanById(Integer id, boolean includeDeleted) {
+        return (includeDeleted
+                ? loanRepository.findById(id)
+                : loanRepository.findByIdAndDeletedAtIsNull(id))
                 .orElseThrow(() -> new LoanNotFoundException("Loan with ID " + id + " not found"));
     }
 
     @Transactional(readOnly = true)
     public LoanDetailsDTO getLoanDetailsById(Integer id) {
-        Loan loan = getLoanById(id);
-        var book = bookServiceClient.getBookById(loan.getBookId());
-        var member = memberServiceClient.getMemberById(loan.getMemberId());
+        return getLoanDetailsById(id, false);
+    }
+
+    @Transactional(readOnly = true)
+    public LoanDetailsDTO getLoanDetailsById(Integer id, boolean includeDeleted) {
+        Loan loan = getLoanById(id, includeDeleted);
+        var book = bookServiceClient.getBookById(loan.getBookId(), includeDeleted);
+        var member = memberServiceClient.getMemberById(loan.getMemberId(), includeDeleted);
         return new LoanDetailsDTO(
                 loan,
                 book,
@@ -102,7 +119,7 @@ public class LoanService {
 
     // CHECK IF BOOK IS ALREADY LOANED
     public boolean isBookAlreadyLoaned(Integer bookId) {
-        return loanRepository.findByBookIdAndReturnDateIsNull(bookId).isPresent();
+        return loanRepository.findByBookIdAndReturnDateIsNullAndDeletedAtIsNull(bookId).isPresent();
     }
 
 
@@ -122,11 +139,16 @@ public class LoanService {
     }
 
     public List<LoanDetailsDTO> getLoanDetails() {
-        List<Loan> loans = loanRepository.findAll();
+        return getLoanDetails(false);
+    }
+
+    @Transactional(readOnly = true)
+    public List<LoanDetailsDTO> getLoanDetails(boolean includeDeleted) {
+        List<Loan> loans = getAllLoans(includeDeleted);
         return loans.stream()
                 .map(loan -> {
-                    var book = bookServiceClient.getBookById(loan.getBookId());
-                    var member = memberServiceClient.getMemberById(loan.getMemberId());
+                    var book = bookServiceClient.getBookById(loan.getBookId(), includeDeleted);
+                    var member = memberServiceClient.getMemberById(loan.getMemberId(), includeDeleted);
                     return new LoanDetailsDTO(
                             loan,
                             book,
@@ -136,6 +158,11 @@ public class LoanService {
                     );
                 })
                 .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public boolean hasActiveLoanForBook(Integer bookId) {
+        return isBookAlreadyLoaned(bookId);
     }
 
 }

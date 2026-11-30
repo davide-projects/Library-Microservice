@@ -28,8 +28,15 @@ public class MemberClient {
     }
 
     public MemberDTO getMemberById(Integer memberId) {
+        return getMemberById(memberId, false);
+    }
+
+    public MemberDTO getMemberById(Integer memberId, boolean includeDeleted) {
         try {
             String url = memberServiceUrl + "/" + memberId;
+            if (includeDeleted) {
+                url += "?includeDeleted=true";
+            }
             return restTemplate.getForObject(url, MemberDTO.class);
         } catch (HttpClientErrorException.NotFound e) {
             logger.error("Member not found for ID {}: {}", memberId, e.getMessage());

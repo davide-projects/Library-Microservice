@@ -209,13 +209,13 @@ Microservizio dedicato alla gestione del catalogo libri.
 
 | Metodo | Endpoint | Descrizione |
 |---|---|---|
-| GET | `/book` | Lista libri |
-| GET | `/book/{id}` | Libro per ID |
-| GET | `/book/search` | Ricerca per titolo e/o autore (es. `?title=1984`) |
+| GET | `/book` | Lista libri; `?includeDeleted=true` per ADMIN |
+| GET | `/book/{id}` | Libro per ID; `?includeDeleted=true` per ADMIN |
+| GET | `/book/search` | Ricerca per titolo e/o autore (es. `?title=1984`); `includeDeleted=true` per ADMIN |
 | POST | `/book` | Crea libro |
 | PUT | `/book/{id}` | Aggiorna libro |
 | PATCH | `/book/{id}` | Aggiornamento parziale (con `BookPatchDTO` validato) |
-| DELETE | `/book/{id}` | Elimina libro |
+| DELETE | `/book/{id}` | Elimina logicamente; `409 Conflict` se ci sono prestiti attivi |
 
 ---
 
@@ -227,11 +227,11 @@ Microservizio dedicato alla gestione degli utenti iscritti alla biblioteca.
 
 | Metodo | Endpoint | Descrizione |
 |---|---|---|
-| GET | `/members` | Lista membri |
-| GET | `/members/{id}` | Membro per ID |
+| GET | `/members` | Lista membri; `?includeDeleted=true` per ADMIN |
+| GET | `/members/{id}` | Membro per ID; `?includeDeleted=true` per ADMIN |
 | POST | `/members` | Crea membro (firstName, lastName, city, phone) |
 | PUT | `/members/{id}` | Aggiorna membro |
-| DELETE | `/members/{id}` | Elimina membro |
+| DELETE | `/members/{id}` | Elimina logicamente |
 
 ---
 
@@ -243,13 +243,17 @@ Microservizio dedicato alla gestione dei prestiti. Interagisce internamente via 
 
 | Metodo | Endpoint | Descrizione |
 |---|---|---|
-| GET | `/loans` | Lista prestiti |
-| GET | `/loans/{id}` | Prestito per ID |
-| GET | `/loans/details` | Lista prestiti arricchiti con dettagli libro e membro |
-| GET | `/loans/details/{id}` | Dettaglio singolo prestito arricchito |
+| GET | `/loans` | Lista prestiti; `?includeDeleted=true` per ADMIN |
+| GET | `/loans/{id}` | Prestito per ID; `?includeDeleted=true` per ADMIN |
+| GET | `/loans/details` | Lista prestiti arricchiti con dettagli libro e membro; `includeDeleted=true` per ADMIN |
+| GET | `/loans/details/{id}` | Dettaglio singolo prestito arricchito; `?includeDeleted=true` per ADMIN |
+| GET | `/loans/active/{bookId}` | Controllo interno dei prestiti attivi per il Book Service (ADMIN) |
 | POST | `/loans` | Crea prestiti (multipli: `memberId` + `bookIds`) |
 | PATCH | `/loans/{id}/return` | Restituisce libro (imposta returnDate) |
-| DELETE | `/loans/{id}` | Elimina prestito |
+| DELETE | `/loans/{id}` | Elimina logicamente |
+
+Per tutti e tre i servizi i record eliminati logicamente sono esclusi dalle letture predefinite.
+I membri e i libri eliminati non possono essere selezionati per nuovi prestiti.
 
 ---
 
