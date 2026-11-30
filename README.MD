@@ -102,6 +102,20 @@ Il gateway applica un rate limit di **10 richieste ogni 60 secondi** per IP clie
 | `/members` e `/members/**` | `http://member-service:8082` |
 | `/loans` e `/loans/**` | `http://loan-service:8083` |
 
+### Consultazione revisioni audit
+
+Gli amministratori possono consultare le revisioni Envers delle entita' tramite:
+
+| Endpoint | Revisione |
+|---|---|
+| `GET /book/{id}/revisions` | Libro |
+| `GET /members/{id}/revisions` | Membro |
+| `GET /loans/{id}/revisions` | Prestito |
+
+Ogni voce include numero e data della revisione, tipo (`ADD`, `MOD`, `DEL`) e snapshot
+dell'entita', compresi i campi di auditing. La cancellazione logica produce una revisione
+`MOD` con `deletedAt` valorizzato. Gli endpoint richiedono il ruolo `ADMIN`.
+
 ---
 
 ## Docker & Docker Compose

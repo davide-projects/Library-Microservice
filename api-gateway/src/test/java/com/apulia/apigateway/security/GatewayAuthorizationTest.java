@@ -100,6 +100,18 @@ class GatewayAuthorizationTest {
     }
 
     @Test
+    void revisionsAreAdminOnly() {
+        webTestClient.get()
+                .uri("/book/1/revisions")
+                .header(HttpHeaders.AUTHORIZATION, BEARER + validToken("ROLE_USER"))
+                .exchange()
+                .expectStatus().isForbidden();
+
+        verify(securityAuditRecorder).recordAccessDenied(
+                "test-user", "/book/1/revisions", "GET");
+    }
+
+    @Test
     void ruoloCorrettoRiceve200() {
         webTestClient.post()
                 .uri("/book")

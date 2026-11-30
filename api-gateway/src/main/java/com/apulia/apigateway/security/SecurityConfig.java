@@ -106,6 +106,10 @@ public class SecurityConfig {
             .authorizeExchange(exchanges -> exchanges
                 .pathMatchers("/actuator/health").permitAll()
                 .pathMatchers("/auth/**").permitAll()
+                .pathMatchers(HttpMethod.GET,
+                        "/book/*/revisions",
+                        "/members/*/revisions",
+                        "/loans/*/revisions").hasRole("ADMIN")
                 .pathMatchers(HttpMethod.GET, "/book", "/book/**").hasAnyRole("ADMIN", "USER")
                 .pathMatchers(HttpMethod.POST, "/book", "/book/**").hasRole("ADMIN")
                 .pathMatchers(HttpMethod.PUT, "/book", "/book/**").hasRole("ADMIN")
