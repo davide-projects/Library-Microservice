@@ -81,7 +81,8 @@ public class BookService {
     @RateLimiter(name = "bookService")
     public void deleteBook(int id) {
         Book existingBook = getBookById(id);
-        bookRepository.delete(existingBook);
+        existingBook.markDeleted();
+        bookRepository.save(existingBook);
     }
 
     @Transactional(readOnly = true)

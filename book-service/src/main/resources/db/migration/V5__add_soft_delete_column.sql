@@ -1,0 +1,5 @@
+ALTER TABLE book
+    ADD COLUMN deleted_at TIMESTAMP(6) NULL;
+
+ALTER TABLE book_aud
+    ADD COLUMN deleted_at TIMESTAMP(6) NULL;

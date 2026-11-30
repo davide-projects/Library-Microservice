@@ -96,7 +96,8 @@ public class LoanService {
     @Transactional
     public void deleteLoan(Integer id) {
         Loan loan = getLoanById(id);
-        loanRepository.delete(loan);
+        loan.markDeleted();
+        loanRepository.save(loan);
     }
 
     // CHECK IF BOOK IS ALREADY LOANED

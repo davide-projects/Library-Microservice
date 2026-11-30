@@ -6,6 +6,7 @@ import com.apulia.memberservice.repository.MemberRepository;
 import io.github.resilience4j.bulkhead.annotation.Bulkhead;
 import io.github.resilience4j.ratelimiter.annotation.RateLimiter;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -60,10 +61,10 @@ public class MemberService {
 
     @Bulkhead(name = "memberService")
     @RateLimiter(name = "memberService")
+    @Transactional
     public void deleteMember(Integer id) {
-        if (!memberRepository.existsById(id)) {
-            throw new MemberNotFoundException("Member with ID " + id + " not found");
-        }
-        memberRepository.deleteById(id);
+        Member existingMember = getMemberById(id);
+        existingMember.markDeleted();
+        memberRepository.save(existingMember);
     }
 }

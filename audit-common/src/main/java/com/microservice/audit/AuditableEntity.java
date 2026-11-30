@@ -43,6 +43,9 @@ public abstract class AuditableEntity {
     @Column(name = "updated_by", nullable = false, length = 50)
     private String updatedBy;
 
+    @Column(name = "deleted_at")
+    private Instant deletedAt;
+
     protected AuditableEntity() {
         // Required by JPA
     }
@@ -65,5 +68,16 @@ public abstract class AuditableEntity {
     @JsonIgnore
     public String getUpdatedBy() {
         return updatedBy;
+    }
+
+    @JsonIgnore
+    public Instant getDeletedAt() {
+        return deletedAt;
+    }
+
+    public void markDeleted() {
+        if (deletedAt == null) {
+            deletedAt = Instant.now();
+        }
     }
 }

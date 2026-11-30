@@ -29,6 +29,8 @@ import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @SpringBootTest
@@ -173,11 +175,14 @@ class LoanServiceResilienceTest {
     @Test
     void deleteLoan_shouldWork_withoutCallingExternalServices() {
         int loanId = 1;
-        when(loanRepository.findById(loanId)).thenReturn(Optional.of(createLoan(loanId, 10, 100)));
+        Loan loan = createLoan(loanId, 10, 100);
+        when(loanRepository.findById(loanId)).thenReturn(Optional.of(loan));
 
         loanService.deleteLoan(loanId);
 
-        // Should not throw - external services are not called
+        assertThat(loan.getDeletedAt()).isNotNull();
+        verify(loanRepository).save(loan);
+        verify(loanRepository, never()).delete(loan);
     }
 
     @Test
