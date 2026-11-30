@@ -5,12 +5,14 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
+import org.hibernate.envers.Audited;
 
 // Forza L'ordine nella response
 @JsonPropertyOrder({"id", "title", "author", "publisher"})
 @JsonIgnoreProperties(ignoreUnknown = false)
 
 @Entity(name = "book")
+@Audited
 public class Book {
 
     @Id

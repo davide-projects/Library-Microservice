@@ -35,6 +35,7 @@ Ogni microservizio espone l'endpoint `/actuator/health` di Spring Boot Actuator 
 - Spring Boot Starter WebFlux (API Gateway)
 - Spring Web (Microservizi)
 - Spring Data JPA + Hibernate
+- Hibernate Envers (audit delle entita' `book`, `members`, `loans`)
 - Spring Security (tutti i microservizi: CORS ristretto, CSRF disabilitato)
 - Spring Cloud Config (Config Server + Client)
 - Spring Retry (config client con fail-fast)

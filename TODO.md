@@ -56,7 +56,7 @@ Piano di lavoro ordinato in un flusso pulito e modulare per completare il backen
 
 ## Fase C — Audit
 
-- [ ] C1. Hibernate Envers (`@Audited`) su `book`, `members`, `loans` (tabelle `*_AUD` + `REVINFO`).
+- [x] C1. Hibernate Envers (`@Audited`) su `book`, `members`, `loans` (tabelle `*_AUD` + `REVINFO`).
 - [ ] C2. `MappedSuperclass` con `created_at` / `updated_at` / `created_by` / `updated_by` + `AuditorAware` basato sull'identità (dipende da A).
 - [ ] C3. Migrazioni Flyway per le colonne temporali e di autore.
 - [ ] C4. **Soft delete** (eliminazione logica) sul db relazionale: colonna `deleted_at` (nullable) su `book`, `members`, `loans` in una migrazione Flyway; le endpoint `DELETE` impostano `deleted_at` invece di rimuovere la riga.

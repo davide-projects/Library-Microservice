@@ -4,6 +4,8 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
+import org.hibernate.envers.Audited;
+
 import java.time.LocalDate;
 
 @JsonPropertyOrder({"id", "bookId", "memberId", "loanDate", "returnDate"})
@@ -11,6 +13,7 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "loans")
+@Audited
 public class Loan {
 
     @Id

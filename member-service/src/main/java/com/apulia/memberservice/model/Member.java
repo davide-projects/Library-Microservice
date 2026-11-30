@@ -6,12 +6,14 @@ import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import org.hibernate.envers.Audited;
 
 @JsonPropertyOrder({"id", "firstName", "lastName", "city", "phone"})
 @JsonIgnoreProperties(ignoreUnknown = false)
 
 @Entity
 @Table(name = "members")
+@Audited
 public class Member {
 
     @Id
