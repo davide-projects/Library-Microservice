@@ -96,7 +96,7 @@ public class AuthService {
 
         if (current.revokedAt() != null) {
             revocationStore.revokeAllActiveRefreshTokens(current.userId(), Instant.now());
-            LOG.warn("Refresh token gia' revocato: revocati tutti i refresh attivi dell'utente {}",
+            LOG.warn("Refresh token already revoked: every active refresh token of user {} revoked",
                     current.userId());
             throw new TokenReuseException();
         }

@@ -35,10 +35,10 @@ public final class JwtIdentityParser {
 
     public JwtIdentityParser(String secret, String issuer) {
         if (secret == null || secret.getBytes(StandardCharsets.UTF_8).length < MIN_SECRET_BYTES) {
-            throw new IllegalArgumentException("security.jwt.secret mancante o piu' corto di 32 byte");
+            throw new IllegalArgumentException("security.jwt.secret is missing or shorter than 32 bytes");
         }
         if (issuer == null || issuer.isBlank()) {
-            throw new IllegalArgumentException("security.jwt.issuer mancante");
+            throw new IllegalArgumentException("security.jwt.issuer is missing");
         }
         this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
         this.issuer = issuer;

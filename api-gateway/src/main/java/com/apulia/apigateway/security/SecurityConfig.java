@@ -61,14 +61,14 @@ public class SecurityConfig {
                         .build()
                         .parseSignedClaims(token);
                 if (!HMAC_ALGORITHM.equals(jws.getHeader().getAlgorithm())) {
-                    throw new BadJwtException("Access token con algoritmo diverso da HS256: rifiutato");
+                    throw new BadJwtException("Access token with an algorithm other than HS256: rejected");
                 }
                 Claims claims = jws.getPayload();
 
                 Date issuedAt = claims.getIssuedAt();
                 Date expiresAt = claims.getExpiration();
                 if (issuedAt == null || expiresAt == null) {
-                    throw new BadJwtException("Access token senza iat o exp: rifiutato");
+                    throw new BadJwtException("Access token without iat or exp: rejected");
                 }
 
                 Map<String, Object> headers = new LinkedHashMap<>();
@@ -79,7 +79,7 @@ public class SecurityConfig {
                 }
                 return new Jwt(token, issuedAt.toInstant(), expiresAt.toInstant(), headers, claimMap);
             } catch (io.jsonwebtoken.JwtException | IllegalArgumentException e) {
-                throw new BadJwtException("Access token non valido o scaduto");
+                throw new BadJwtException("Invalid or expired access token");
             }
         });
     }

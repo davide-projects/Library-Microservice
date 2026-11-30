@@ -60,7 +60,7 @@ public class IdentityFilter extends OncePerRequestFilter {
 
         // Utile in collaudo e diagnosi: mai il token, solo cio' che e' gia' pubblico nel JWT.
         if (LOG.isDebugEnabled()) {
-            LOG.debug("Identita' risolta: userId={}, roles={}", identity.userId(), identity.roles());
+            LOG.debug("Identity resolved: userId={}, roles={}", identity.userId(), identity.roles());
         }
     }
 

@@ -130,7 +130,7 @@ class AuthControllerTest {
                         .content("{\"username\":\"admin\",\"password\":\"wrong\"}"))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"))
-                .andExpect(jsonPath("$.message").value("Credenziali non valide"));
+                .andExpect(jsonPath("$.message").value("Invalid credentials"));
 
         verifyNoInteractions(tokenProvider, revocationStore);
     }

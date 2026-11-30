@@ -10,11 +10,11 @@ import jakarta.validation.constraints.Size;
  * fermano i payload abnormi prima di toccare il database.</p>
  */
 public record LoginRequest(
-        @NotBlank(message = "obbligatorio")
-        @Size(max = 50, message = "non puo' superare 50 caratteri")
+        @NotBlank(message = "must not be blank")
+        @Size(max = 50, message = "must be at most 50 characters")
         String username,
 
-        @NotBlank(message = "obbligatoria")
-        @Size(max = 100, message = "non puo' superare 100 caratteri")
+        @NotBlank(message = "must not be blank")
+        @Size(max = 100, message = "must be at most 100 characters")
         String password) {
 }

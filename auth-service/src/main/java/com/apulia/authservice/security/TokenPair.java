@@ -12,7 +12,7 @@ public record TokenPair(IssuedToken accessToken, IssuedToken refreshToken) {
 
     /** Una coppia incompleta non ha senso: fallisce subito, non a valle. */
     public TokenPair {
-        Objects.requireNonNull(accessToken, "accessToken non puo essere null");
-        Objects.requireNonNull(refreshToken, "refreshToken non puo essere null");
+        Objects.requireNonNull(accessToken, "accessToken must not be null");
+        Objects.requireNonNull(refreshToken, "refreshToken must not be null");
     }
 }

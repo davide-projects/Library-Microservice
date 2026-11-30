@@ -9,6 +9,6 @@ package com.apulia.authservice.service.exception;
 public class InvalidCredentialsException extends RuntimeException {
 
     public InvalidCredentialsException() {
-        super("Credenziali non valide");
+        super("Invalid credentials");
     }
 }

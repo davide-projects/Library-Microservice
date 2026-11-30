@@ -32,24 +32,24 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ApiError> onInvalidCredentials(InvalidCredentialsException ex) {
-        return error(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Credenziali non valide");
+        return error(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Invalid credentials");
     }
 
     @ExceptionHandler(InvalidTokenException.class)
     public ResponseEntity<ApiError> onInvalidToken(InvalidTokenException ex) {
-        return error(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN", "Token non valido o scaduto");
+        return error(HttpStatus.UNAUTHORIZED, "INVALID_TOKEN", "Invalid or expired token");
     }
 
     @ExceptionHandler(TokenReuseException.class)
     public ResponseEntity<ApiError> onTokenReuse(TokenReuseException ex) {
         return error(HttpStatus.UNAUTHORIZED, "TOKEN_REUSE_DETECTED",
-                "Riuso di un refresh token revocato: sessione chiusa");
+                "Reuse of a revoked refresh token: session closed");
     }
 
     @ExceptionHandler(MissingAccessTokenException.class)
     public ResponseEntity<ApiError> onMissingAccessToken(MissingAccessTokenException ex) {
         return error(HttpStatus.UNAUTHORIZED, "MISSING_ACCESS_TOKEN",
-                "Header Authorization con schema Bearer mancante");
+                "Missing Authorization header with Bearer scheme");
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -59,13 +59,13 @@ public class GlobalExceptionHandler {
                 .sorted()
                 .collect(Collectors.joining("; "));
         return error(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",
-                detail.isBlank() ? "Richiesta non valida" : detail);
+                detail.isBlank() ? "Invalid request" : detail);
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> onUnreadableBody(HttpMessageNotReadableException ex) {
         return error(HttpStatus.BAD_REQUEST, "VALIDATION_ERROR",
-                "Corpo della richiesta mancante o malformato");
+                "Missing or malformed request body");
     }
 
     /**
@@ -79,10 +79,10 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> onUnexpected(Exception ex) {
         if (ex instanceof ErrorResponse springError) {
             HttpStatusCode status = springError.getStatusCode();
-            return error(status, "REQUEST_ERROR", "Richiesta non valida");
+            return error(status, "REQUEST_ERROR", "Invalid request");
         }
-        LOG.error("Errore inatteso durante una richiesta di autenticazione", ex);
-        return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Errore interno del servizio");
+        LOG.error("Unexpected error during an authentication request", ex);
+        return error(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_ERROR", "Internal server error");
     }
 
     private static ResponseEntity<ApiError> error(HttpStatusCode status, String code, String message) {

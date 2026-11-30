@@ -6,6 +6,6 @@ package com.apulia.authservice.service.exception;
 public class InvalidTokenException extends RuntimeException {
 
     public InvalidTokenException() {
-        super("Token non valido o scaduto");
+        super("Invalid or expired token");
     }
 }

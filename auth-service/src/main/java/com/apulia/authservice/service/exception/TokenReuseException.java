@@ -9,6 +9,6 @@ package com.apulia.authservice.service.exception;
 public class TokenReuseException extends RuntimeException {
 
     public TokenReuseException() {
-        super("Riuso di un refresh token revocato");
+        super("Reuse of a revoked refresh token");
     }
 }

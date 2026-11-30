@@ -9,6 +9,6 @@ import jakarta.validation.constraints.Size;
  * client ha gia' perso il token o chiama solo per invalidare l'access.</p>
  */
 public record LogoutRequest(
-        @Size(max = 4096, message = "troppo lungo")
+        @Size(max = 4096, message = "must be at most 4096 characters")
         String refreshToken) {
 }

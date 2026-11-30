@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
  * validazione vera e' del {@code TokenProvider}.</p>
  */
 public record RefreshRequest(
-        @NotBlank(message = "obbligatorio")
-        @Size(max = 4096, message = "troppo lungo")
+        @NotBlank(message = "must not be blank")
+        @Size(max = 4096, message = "must be at most 4096 characters")
         String refreshToken) {
 }

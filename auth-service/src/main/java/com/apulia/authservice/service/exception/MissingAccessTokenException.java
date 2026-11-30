@@ -6,6 +6,6 @@ package com.apulia.authservice.service.exception;
 public class MissingAccessTokenException extends RuntimeException {
 
     public MissingAccessTokenException() {
-        super("Access token mancante");
+        super("Access token missing");
     }
 }
