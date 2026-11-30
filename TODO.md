@@ -58,7 +58,7 @@ Piano di lavoro ordinato in un flusso pulito e modulare per completare il backen
 
 - [x] C1. Hibernate Envers (`@Audited`) su `book`, `members`, `loans` (tabelle `*_AUD` + `REVINFO`).
 - [x] C2. `MappedSuperclass` con `created_at` / `updated_at` / `created_by` / `updated_by` + `AuditorAware` basato sull'identità (dipende da A).
-- [ ] C3. Migrazioni Flyway per le colonne temporali e di autore.
+- [x] C3. Migrazioni Flyway per le colonne temporali e di autore.
 - [ ] C4. **Soft delete** (eliminazione logica) sul db relazionale: colonna `deleted_at` (nullable) su `book`, `members`, `loans` in una migrazione Flyway; le endpoint `DELETE` impostano `deleted_at` invece di rimuovere la riga.
 - [ ] C5. Filtri e coerenza del soft delete: liste/ricerche di default escludono i record eliminati (`deleted_at IS NULL`), il ruolo ADMIN può richiederli, regole di business (es. libro con prestito attivo non eliminabile, record eliminato non selezionabile in nuovi prestiti).
 - [ ] C6. Audit degli eventi di sicurezza (login ok/ko, accessi negati) come documenti su MongoDB.
