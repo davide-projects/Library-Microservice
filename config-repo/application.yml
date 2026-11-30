@@ -3,6 +3,9 @@
 # ===========================
 
 spring:
+  data:
+    mongodb:
+      uri: ${MONGODB_URI}
   flyway:
     enabled: true
     locations: classpath:db/migration

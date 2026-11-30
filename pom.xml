@@ -12,6 +12,7 @@
     <modules>
         <module>identity-common</module>
         <module>audit-common</module>
+        <module>security-audit</module>
         <module>config-server</module>
         <module>book-service</module>
         <module>member-service</module>
@@ -51,6 +52,11 @@
             <dependency>
                 <groupId>com.microservice</groupId>
                 <artifactId>audit-common</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.microservice</groupId>
+                <artifactId>security-audit</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

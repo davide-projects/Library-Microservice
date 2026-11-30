@@ -36,6 +36,7 @@ Ogni microservizio espone l'endpoint `/actuator/health` di Spring Boot Actuator 
 - Spring Web (Microservizi)
 - Spring Data JPA + Hibernate
 - Hibernate Envers (audit delle entita' `book`, `members`, `loans`)
+- MongoDB (eventi di sicurezza login/access-denied; URI configurabile con `MONGODB_URI`)
 - Spring Security (tutti i microservizi: CORS ristretto, CSRF disabilitato)
 - Spring Cloud Config (Config Server + Client)
 - Spring Retry (config client con fail-fast)
@@ -115,7 +116,9 @@ Prima di avviare, creare il file `.env` nella root del progetto (una copia di `.
 cp .env.example .env
 ```
 
-Il file `.env` contiene le credenziali sensibili (MySQL, secret JWT del gateway) ed e' escluso da git.
+Il file `.env` contiene le credenziali sensibili (MySQL, secret JWT del gateway e URI MongoDB) ed e' escluso da git.
+Il MongoDB indicato da `MONGODB_URI` deve essere raggiungibile da `auth-service` e `api-gateway`.
+Il container MongoDB sara' aggiunto in E1; fino ad allora e' necessario fornire un MongoDB esterno.
 
 ### Build delle immagini e compilazione jar
 
@@ -284,6 +287,8 @@ Library-Microservice-Architecture/
 │   ├── Dockerfile
 │   └── src/main/
 ├── identity-common/           (libreria condivisa: validazione JWT)
+│   └── src/
+├── security-audit/             (libreria condivisa: eventi di sicurezza su MongoDB)
 │   └── src/
 ├── auth-service/              (Identita': login, refresh, logout)
 │   ├── Dockerfile

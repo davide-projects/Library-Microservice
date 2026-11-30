@@ -10,6 +10,7 @@ import com.apulia.authservice.security.TokenProvider;
 import com.apulia.authservice.security.TokenRevocationStore;
 import com.apulia.authservice.security.TokenType;
 import com.apulia.authservice.service.AuthService;
+import com.microservice.securityaudit.SecurityAuditRecorder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
@@ -58,6 +59,7 @@ class AuthControllerTest {
     private TokenProvider tokenProvider;
     private TokenRevocationStore revocationStore;
     private PasswordEncoder passwordEncoder;
+    private SecurityAuditRecorder securityAuditRecorder;
     private MockMvc mockMvc;
 
     @BeforeEach
@@ -66,8 +68,10 @@ class AuthControllerTest {
         tokenProvider = mock(TokenProvider.class);
         revocationStore = mock(TokenRevocationStore.class);
         passwordEncoder = mock(PasswordEncoder.class);
+        securityAuditRecorder = mock(SecurityAuditRecorder.class);
 
-        AuthService authService = new AuthService(users, tokenProvider, revocationStore, passwordEncoder);
+        AuthService authService = new AuthService(
+                users, tokenProvider, revocationStore, passwordEncoder, securityAuditRecorder);
         mockMvc = MockMvcBuilders.standaloneSetup(new AuthController(authService))
                 .setControllerAdvice(new GlobalExceptionHandler())
                 .build();
@@ -118,6 +122,7 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.expiresIn").value(900));
 
         verify(revocationStore).registerRefreshToken("refresh-jti", 1, REFRESH_EXPIRY);
+        verify(securityAuditRecorder).recordLoginSucceeded("admin", 1);
     }
 
     @Test
@@ -133,6 +138,7 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.message").value("Invalid credentials"));
 
         verifyNoInteractions(tokenProvider, revocationStore);
+        verify(securityAuditRecorder).recordLoginFailed("admin");
     }
 
     @Test
@@ -146,6 +152,7 @@ class AuthControllerTest {
                 .andExpect(jsonPath("$.code").value("INVALID_CREDENTIALS"));
 
         verifyNoInteractions(tokenProvider, revocationStore);
+        verify(securityAuditRecorder).recordLoginFailed("ghost");
     }
 
     @Test

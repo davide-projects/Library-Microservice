@@ -1,6 +1,7 @@
 package com.apulia.apigateway.security;
 
 import com.apulia.apigateway.ratelimit.RateLimiterConfig;
+import com.microservice.securityaudit.SecurityAuditRecorder;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.junit.jupiter.api.Test;
@@ -24,6 +25,8 @@ import java.util.Date;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 
 /**
  * B6: verifica delle risposte 401/403/200 e della scadenza del token sul resource server
@@ -42,8 +45,16 @@ class GatewayAuthorizationTest {
     @Autowired
     private WebTestClient webTestClient;
 
+    @Autowired
+    private SecurityAuditRecorder securityAuditRecorder;
+
     @TestConfiguration
     static class TestJwtConfig {
+
+        @Bean
+        SecurityAuditRecorder securityAuditRecorder() {
+            return mock(SecurityAuditRecorder.class);
+        }
 
         @Bean
         JwtProperties jwtProperties() {
@@ -78,12 +89,14 @@ class GatewayAuthorizationTest {
     }
 
     @Test
-    void ruoloInsufficienteRiceve403() {
+    void ruoloInsufficienteRiceve403AndIsAudited() {
         webTestClient.post()
                 .uri("/book")
                 .header(HttpHeaders.AUTHORIZATION, BEARER + validToken("ROLE_USER"))
                 .exchange()
                 .expectStatus().isForbidden();
+
+        verify(securityAuditRecorder).recordAccessDenied("test-user", "/book", "POST");
     }
 
     @Test

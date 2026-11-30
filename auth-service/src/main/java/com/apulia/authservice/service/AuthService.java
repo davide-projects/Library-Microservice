@@ -22,6 +22,7 @@ import com.apulia.authservice.security.TokenType;
 import com.apulia.authservice.service.exception.InvalidCredentialsException;
 import com.apulia.authservice.service.exception.InvalidTokenException;
 import com.apulia.authservice.service.exception.TokenReuseException;
+import com.microservice.securityaudit.SecurityAuditRecorder;
 
 /**
  * Orchestrazione dei flussi di identita': login, rotazione del refresh, logout.
@@ -43,15 +44,18 @@ public class AuthService {
     private final TokenProvider tokenProvider;
     private final TokenRevocationStore revocationStore;
     private final PasswordEncoder passwordEncoder;
+    private final SecurityAuditRecorder securityAuditRecorder;
 
     public AuthService(UserRepository users,
                        TokenProvider tokenProvider,
                        TokenRevocationStore revocationStore,
-                       PasswordEncoder passwordEncoder) {
+                       PasswordEncoder passwordEncoder,
+                       SecurityAuditRecorder securityAuditRecorder) {
         this.users = users;
         this.tokenProvider = tokenProvider;
         this.revocationStore = revocationStore;
         this.passwordEncoder = passwordEncoder;
+        this.securityAuditRecorder = securityAuditRecorder;
     }
 
     /**
@@ -66,12 +70,14 @@ public class AuthService {
         // Utente assente e password errata devono produrre lo stesso 401:
         // altrimenti chi prova password a caso scopre quali account esistono.
         if (user == null || !passwordEncoder.matches(rawPassword, user.getPassword())) {
+            securityAuditRecorder.recordLoginFailed(username);
             throw new InvalidCredentialsException();
         }
 
         TokenPair pair = issuePair(user);
         revocationStore.registerRefreshToken(
                 pair.refreshToken().jti(), user.getId(), pair.refreshToken().expiresAt());
+        securityAuditRecorder.recordLoginSucceeded(user.getUsername(), user.getId());
         return pair;
     }
 

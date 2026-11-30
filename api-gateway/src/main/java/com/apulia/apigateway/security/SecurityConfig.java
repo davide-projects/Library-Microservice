@@ -1,5 +1,6 @@
 package com.apulia.apigateway.security;
 
+import com.microservice.securityaudit.SecurityAuditRecorder;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
@@ -8,6 +9,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.core.GrantedAuthority;
@@ -18,8 +20,12 @@ import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtReactiveAuthenticationManager;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
+import org.springframework.security.web.server.authorization.ServerAccessDeniedHandler;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
@@ -29,6 +35,7 @@ import java.util.Collection;
 import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.security.Principal;
 
 @Configuration
 public class SecurityConfig {
@@ -37,11 +44,14 @@ public class SecurityConfig {
     private static final String CLAIM_ROLES = "roles";
     private static final String ACCESS_TOKEN_TYPE = "ACCESS";
     private static final String HMAC_ALGORITHM = "HS256";
+    private static final Logger LOG = LoggerFactory.getLogger(SecurityConfig.class);
 
     private final JwtProperties properties;
+    private final SecurityAuditRecorder securityAuditRecorder;
 
-    public SecurityConfig(JwtProperties properties) {
+    public SecurityConfig(JwtProperties properties, SecurityAuditRecorder securityAuditRecorder) {
         this.properties = properties;
+        this.securityAuditRecorder = securityAuditRecorder;
     }
 
     /**
@@ -91,6 +101,8 @@ public class SecurityConfig {
 
         http
             .csrf(csrf -> csrf.disable())
+            .exceptionHandling(exceptions -> exceptions
+                    .accessDeniedHandler(accessDeniedHandler()))
             .authorizeExchange(exchanges -> exchanges
                 .pathMatchers("/actuator/health").permitAll()
                 .pathMatchers("/auth/**").permitAll()
@@ -112,6 +124,27 @@ public class SecurityConfig {
                 .anyExchange().authenticated())
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.authenticationManager(authenticationManager)));
         return http.build();
+    }
+
+    private ServerAccessDeniedHandler accessDeniedHandler() {
+        return (exchange, denied) -> exchange.getPrincipal()
+                .map(Principal::getName)
+                .defaultIfEmpty("anonymous")
+                .flatMap(username -> Mono.fromRunnable(() -> securityAuditRecorder.recordAccessDenied(
+                                username,
+                                exchange.getRequest().getPath().value(),
+                                exchange.getRequest().getMethod().name()))
+                        .subscribeOn(Schedulers.boundedElastic())
+                        .then(Mono.defer(() -> {
+                            exchange.getResponse().setStatusCode(HttpStatus.FORBIDDEN);
+                            return exchange.getResponse().setComplete();
+                        }))
+                        .onErrorResume(error -> {
+                            LOG.error("Failed to persist access-denied security audit event: {}",
+                                    error.getClass().getSimpleName());
+                            exchange.getResponse().setStatusCode(HttpStatus.SERVICE_UNAVAILABLE);
+                            return exchange.getResponse().setComplete();
+                        }));
     }
 
     /**

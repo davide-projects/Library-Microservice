@@ -13,6 +13,7 @@ import com.apulia.authservice.security.TokenType;
 import com.apulia.authservice.service.exception.InvalidCredentialsException;
 import com.apulia.authservice.service.exception.InvalidTokenException;
 import com.apulia.authservice.service.exception.TokenReuseException;
+import com.microservice.securityaudit.SecurityAuditRecorder;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -70,11 +71,14 @@ class AuthServiceTest {
     @Mock
     private PasswordEncoder passwordEncoder;
 
+    @Mock
+    private SecurityAuditRecorder securityAuditRecorder;
+
     private AuthService authService;
 
     @BeforeEach
     void setUp() {
-        authService = new AuthService(users, tokenProvider, revocationStore, passwordEncoder);
+        authService = new AuthService(users, tokenProvider, revocationStore, passwordEncoder, securityAuditRecorder);
     }
 
     private static User user(int id, String username, String... roles) {
@@ -120,6 +124,7 @@ class AuthServiceTest {
         assertThat(pair.accessToken()).isSameAs(ACCESS);
         assertThat(pair.refreshToken()).isSameAs(REFRESH);
         verify(revocationStore).registerRefreshToken("refresh-jti", 1, REFRESH_EXPIRY);
+        verify(securityAuditRecorder).recordLoginSucceeded("admin", 1);
     }
 
     @Test
@@ -129,6 +134,7 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.login("ghost", "whatever"))
                 .isInstanceOf(InvalidCredentialsException.class);
 
+        verify(securityAuditRecorder).recordLoginFailed("ghost");
         verifyNoInteractions(tokenProvider, revocationStore);
     }
 
@@ -141,6 +147,7 @@ class AuthServiceTest {
         assertThatThrownBy(() -> authService.login("admin", "wrong"))
                 .isInstanceOf(InvalidCredentialsException.class);
 
+        verify(securityAuditRecorder).recordLoginFailed("admin");
         verifyNoInteractions(tokenProvider, revocationStore);
     }
 
