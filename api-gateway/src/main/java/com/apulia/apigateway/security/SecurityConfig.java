@@ -6,22 +6,36 @@ import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.oauth2.jwt.BadJwtException;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
+import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.JwtReactiveAuthenticationManager;
+import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
 import reactor.core.publisher.Mono;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Date;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 @Configuration
 public class SecurityConfig {
+
+    private static final String CLAIM_TYPE = "typ";
+    private static final String CLAIM_ROLES = "roles";
+    private static final String ACCESS_TOKEN_TYPE = "ACCESS";
 
     private final JwtProperties properties;
 
@@ -30,35 +44,70 @@ public class SecurityConfig {
     }
 
     /**
-     * Resource server JWT del gateway: decodifica/valida l'access token HMAC HS256
-     * emesso da auth-service (issuer {@code auth-service}, claim {@code uid} e {@code roles}).
+     * Resource server JWT del gateway: valida l'access token HMAC HS256 emesso da auth-service
+     * (issuer dal claim {@code iss}, tipo {@code typ=ACCESS}, firma verificata da jjwt, scadenza
+     * {@code exp} e claim di emissione {@code iat} obbligatori).
      */
     @Bean
     public ReactiveJwtDecoder reactiveJwtDecoder() {
         SecretKey key = Keys.hmacShaKeyFor(properties.getSecret().getBytes(StandardCharsets.UTF_8));
         return token -> Mono.fromCallable(() -> {
-            Jws<Claims> jws = Jwts.parser().verifyWith(key).build().parseSignedClaims(token);
+            Jws<Claims> jws = Jwts.parser()
+                    .verifyWith(key)
+                    .requireIssuer(properties.getIssuer())
+                    .require(CLAIM_TYPE, ACCESS_TOKEN_TYPE)
+                    .build()
+                    .parseSignedClaims(token);
             Claims claims = jws.getPayload();
-            Instant issuedAt = claims.getIssuedAt() != null ? claims.getIssuedAt().toInstant() : Instant.now();
-            Instant expiresAt = claims.getExpiration() != null ? claims.getExpiration().toInstant() : Instant.now().plusSeconds(properties.getExpiration());
+
+            Date issuedAt = claims.getIssuedAt();
+            Date expiresAt = claims.getExpiration();
+            if (issuedAt == null || expiresAt == null) {
+                throw new BadJwtException("Access token senza iat o exp: rifiutato");
+            }
+
             Map<String, Object> headers = new LinkedHashMap<>();
             headers.put("alg", String.valueOf(jws.getHeader().get("alg")));
             Map<String, Object> claimMap = new LinkedHashMap<>();
             for (Map.Entry<String, Object> entry : claims.entrySet()) {
                 claimMap.put(entry.getKey(), entry.getValue());
             }
-            return new Jwt(token, issuedAt, expiresAt, headers, claimMap);
+            return new Jwt(token, issuedAt.toInstant(), expiresAt.toInstant(), headers, claimMap);
         });
     }
 
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) throws Exception {
+        JwtReactiveAuthenticationManager authenticationManager = new JwtReactiveAuthenticationManager(reactiveJwtDecoder());
+        authenticationManager.setJwtAuthenticationConverter(jwtAuthenticationConverter());
+
         http
             .csrf(csrf -> csrf.disable())
             .authorizeExchange(exchanges -> exchanges
                 .pathMatchers("/actuator/**").permitAll()
                 .anyExchange().authenticated())
-            .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.authenticationManager(new JwtReactiveAuthenticationManager(reactiveJwtDecoder()))));
+            .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> jwt.authenticationManager(authenticationManager)));
         return http.build();
+    }
+
+    /**
+     * Converte il JWT gia' validato in un'Authentication i cui authority derivano dal claim
+     * {@code roles} del token (formato Spring Security: {@code ROLE_ADMIN}, {@code ROLE_USER}).
+     */
+    private Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter() {
+        JwtAuthenticationConverter delegate = new JwtAuthenticationConverter();
+        delegate.setJwtGrantedAuthoritiesConverter(jwt -> {
+            Collection<GrantedAuthority> authorities = new ArrayList<>();
+            Object roles = jwt.getClaim(CLAIM_ROLES);
+            if (roles instanceof Collection<?> roleValues) {
+                for (Object roleValue : roleValues) {
+                    if (roleValue instanceof String role) {
+                        authorities.add(new SimpleGrantedAuthority(role));
+                    }
+                }
+            }
+            return authorities;
+        });
+        return new ReactiveJwtAuthenticationConverterAdapter(delegate);
     }
 }
