@@ -52,10 +52,6 @@ public class AuthController {
         return withTokens(TokenPairResponse.from(pair));
     }
 
-    /**
-     * Revoca l'access token dell'header e, se presente, il refresh nel body.
-     * Risponde 204 anche se i token erano gia' revocati (idempotenza, D-A7-5).
-     */
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void logout(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
@@ -72,7 +68,6 @@ public class AuthController {
                 .body(body);
     }
 
-    /** Estrae il token dallo schema Bearer, che per RFC 7235 non e' case-sensitive. */
     private static String extractBearer(String authorization) {
         if (authorization == null || !authorization.regionMatches(true, 0, "Bearer ", 0, 7)) {
             throw new MissingAccessTokenException();

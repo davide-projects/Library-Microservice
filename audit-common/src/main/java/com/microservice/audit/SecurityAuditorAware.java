@@ -8,11 +8,8 @@ import java.util.Objects;
 import java.util.Optional;
 
 /**
- * Tells Spring Data JPA who is writing, resolving the identity of the current request.
- *
- * <p>The username (the JWT subject) is stored instead of the numeric id because audit rows must
- * stay readable by operators. Requests without an authenticated identity, such as startup work
- * or scheduled jobs, fall back to {@link #SYSTEM_AUDITOR} so the column never stays empty.</p>
+ * Resolves the identity of the current request for Spring Data JPA auditing.
+ * Falls back to {@link #SYSTEM_AUDITOR} when no authenticated identity is bound.
  */
 public final class SecurityAuditorAware implements AuditorAware<String> {
 

@@ -12,6 +12,10 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 
 import java.time.Duration;
 
+/**
+ * Configura il RestTemplate del loan-service con timeout, forwarding del bearer token
+ * e propagazione degli header di tracing (Fase D2/D3).
+ */
 @Configuration
 public class RestTemplateConfig {
 
@@ -25,12 +29,6 @@ public class RestTemplateConfig {
                 .build();
     }
 
-    /**
-     * Inoltra il bearer token della richiesta in ingresso verso book-service e member-service.
-     * Senza questa propagazione le chiamate interne sarebbero anonime e verrebbero respinte
-     * dai controlli @PreAuthorize dei servizi chiamati (B4). Se non c'e' una richiesta HTTP
-     * in corso (per esempio nei test o in un job) non viene aggiunto alcun header.
-     */
     @Bean
     public ClientHttpRequestInterceptor bearerTokenForwardingInterceptor() {
         return (request, body, execution) -> {

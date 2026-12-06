@@ -13,6 +13,10 @@
             <includeMdcKeyName>X-User-Id</includeMdcKeyName>
             <includeMdcKeyName>X-User-Roles</includeMdcKeyName>
             <includeMdcKeyName>X-Request-Id</includeMdcKeyName>
+            <includeMdcKeyName>method</includeMdcKeyName>
+            <includeMdcKeyName>path</includeMdcKeyName>
+            <includeMdcKeyName>status</includeMdcKeyName>
+            <includeMdcKeyName>latencyMs</includeMdcKeyName>
             <fieldNames>
                 <timestamp>@timestamp</timestamp>
                 <level>level</level>

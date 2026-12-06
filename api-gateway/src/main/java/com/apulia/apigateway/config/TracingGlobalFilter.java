@@ -8,10 +8,7 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 /**
- * Filtro di tracing per l'API Gateway (Spring Cloud Gateway, reattivo).
- * Legge gli header B3 (traceId/spanId) in ingresso, li popola nel MDC per i log
- * JSON (Fase D1) e li propaga nella richiesta inoltrata ai servizi downstream
- * (Fase D2).
+ * Filtro di tracing per l'API Gateway: legge e propaga gli header B3.
  */
 @Component
 public class TracingGlobalFilter extends AbstractGatewayFilterFactory<TracingGlobalFilter.Config> {

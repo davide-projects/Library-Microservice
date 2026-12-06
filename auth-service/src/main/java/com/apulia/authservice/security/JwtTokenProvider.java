@@ -51,7 +51,6 @@ public class JwtTokenProvider implements TokenProvider {
 
     @Override
     public IssuedToken issueRefreshToken(String username) {
-        // Il refresh token non porta ruoli: claim minimi, come da best practice.
         return issue(username, null, List.of(), TokenType.REFRESH, refreshTokenTtl);
     }
 
@@ -72,7 +71,6 @@ public class JwtTokenProvider implements TokenProvider {
                 return Optional.empty();
             }
 
-            // Un refresh token firmato da noi ma senza typ non è utilizzabile: lo scartiamo.
             String type = claims.get("typ", String.class);
             if (type == null || !expectedType.name().equals(type)) {
                 return Optional.empty();
@@ -89,8 +87,6 @@ public class JwtTokenProvider implements TokenProvider {
                     claims.getIssuedAt().toInstant(),
                     claims.getExpiration().toInstant()));
         } catch (JwtException | IllegalArgumentException e) {
-            // Token malformato, scaduto o firma non valida: la richiesta va rifiutata,
-            // non è un errore applicativo.
             return Optional.empty();
         }
     }
@@ -100,17 +96,15 @@ public class JwtTokenProvider implements TokenProvider {
         Instant expiresAt = now.plus(ttl);
         String jti = UUID.randomUUID().toString();
 
-        // jjwt 0.12 espone un API fluente: ogni claim ha il suo metodo.
         JwtBuilder builder = Jwts.builder()
                 .subject(username)
-                .id(jti)                    // claim "jti": è la chiave della revoca
+                .id(jti)
                 .issuer(issuer)
                 .issuedAt(Date.from(now))
                 .expiration(Date.from(expiresAt))
                 .claim("typ", type.name())
                 .claim("roles", roles);
 
-        // L'id viaggia solo nell'access token: al refresh non serve e non va esposto.
         if (userId != null) {
             builder.claim("uid", userId);
         }

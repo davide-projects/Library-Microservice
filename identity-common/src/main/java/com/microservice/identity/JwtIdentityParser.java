@@ -13,13 +13,8 @@ import java.util.Optional;
 
 /**
  * Valida un access token emesso da auth-service e ne estrae l'{@link Identity}.
- *
- * <p>Stesse regole del servizio di identita': firma HMAC, issuer atteso, tipo
- * {@code ACCESS}. In piu' richiede il claim numerico {@code uid}; un token privo di
- * id non e' utilizzabile downstream e viene scartato.</p>
- *
- * <p>Nessun token viene loggato: un errore di validazione e' un semplice
- * {@link Optional#empty()} per il chiamante.</p>
+ * Richiede firma HMAC, issuer atteso, tipo {@code ACCESS} e claim numerico {@code uid}.
+ * Nessun token viene mai loggato.
  */
 public final class JwtIdentityParser {
 
@@ -44,11 +39,6 @@ public final class JwtIdentityParser {
         this.issuer = issuer;
     }
 
-    /**
-     * @return l'identita' contenuta nel token, oppure vuoto se il token e' assente,
-     *         malformato, scaduto, firmato con un'altra chiave, di un altro issuer,
-     *         di tipo diverso da {@code ACCESS} o privo di {@code uid}.
-     */
     public Optional<Identity> parse(String token) {
         if (token == null || token.isBlank()) {
             return Optional.empty();

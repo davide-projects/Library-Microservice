@@ -18,14 +18,8 @@ import java.io.IOException;
 import java.util.Optional;
 
 /**
- * Popola il {@link SecurityContextHolder} con l'identita' contenuta nel bearer token.
- *
- * <p>Non blocca nulla: se il token manca o non e' valido la richiesta prosegue anonima.
- * I 401/403 restano all'autorizzazione, cosi' un servizio senza regole non cambia
- * comportamento in questa fase.</p>
- *
- * <p>Va inserito nella SecurityFilterChain prima di {@code AnonymousAuthenticationFilter};
- * la registrazione automatica nel container servlet e' disattivata apposta.</p>
+ * Popola il {@link SecurityContextHolder} con l'identita' del bearer token.
+ * Se il token manca o non e' valido, la richiesta prosegue anonima.
  */
 public class IdentityFilter extends OncePerRequestFilter {
 
@@ -58,7 +52,6 @@ public class IdentityFilter extends OncePerRequestFilter {
         context.setAuthentication(authentication(identity));
         SecurityContextHolder.setContext(context);
 
-        // Utile in collaudo e diagnosi: mai il token, solo cio' che e' gia' pubblico nel JWT.
         if (LOG.isDebugEnabled()) {
             LOG.debug("Identity resolved: userId={}, roles={}", identity.userId(), identity.roles());
         }

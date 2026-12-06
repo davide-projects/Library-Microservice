@@ -54,11 +54,6 @@ public class SecurityConfig {
         this.securityAuditRecorder = securityAuditRecorder;
     }
 
-    /**
-     * Resource server JWT del gateway: valida l'access token HMAC HS256 emesso da auth-service
-     * (issuer dal claim {@code iss}, tipo {@code typ=ACCESS}, firma verificata da jjwt, scadenza
-     * {@code exp} e claim di emissione {@code iat} obbligatori).
-     */
     @Bean
     public ReactiveJwtDecoder reactiveJwtDecoder() {
         SecretKey key = Keys.hmacShaKeyFor(properties.getSecret().getBytes(StandardCharsets.UTF_8));
@@ -151,10 +146,6 @@ public class SecurityConfig {
                         }));
     }
 
-    /**
-     * Converte il JWT gia' validato in un'Authentication i cui authority derivano dal claim
-     * {@code roles} del token (formato Spring Security: {@code ROLE_ADMIN}, {@code ROLE_USER}).
-     */
     private Converter<Jwt, Mono<AbstractAuthenticationToken>> jwtAuthenticationConverter() {
         JwtAuthenticationConverter delegate = new JwtAuthenticationConverter();
         delegate.setJwtGrantedAuthoritiesConverter(jwt -> {

@@ -50,6 +50,7 @@ Ogni microservizio espone l'endpoint `/actuator/health` di Spring Boot Actuator 
 - Bucket4j (rate limiting sul gateway)
 - Lombok
 - Maven (struttura multi-modulo)
+- logstash-logback-encoder (logging strutturato JSON, Fase D1)
 - Docker & Docker Compose
 
 ---
@@ -302,6 +303,8 @@ Library-Microservice-Architecture/
 │   └── src/main/
 ├── identity-common/           (libreria condivisa: validazione JWT)
 │   └── src/
+├── audit-common/              (libreria condivisa: entity di audit e colonne temporali)
+│   └── src/
 ├── security-audit/             (libreria condivisa: eventi di sicurezza su MongoDB)
 │   └── src/
 ├── auth-service/              (Identita': login, refresh, logout)
@@ -339,7 +342,7 @@ I sei subagent sono richiamabili anche con i comandi slash di `.opencode/command
 
 > Gli agenti **propongono** modifiche e report; non spuntano checkbox né fanno merge automaticamente. La configurazione sara' versionata in `.opencode/` e documentata in `AGENTS.md`.
 >
-> **Stato:** agenti A+1-A+8 e `orchestratore` presenti in `.opencode/agents/`, `default_agent` configurato, sei comandi slash in `.opencode/commands/` e `AGENTS.md` aggiornato; le checkbox A+1-A+8 restano da spuntare a cura dell'utente.
+> **Stato:** agenti A+1-A+8 e `orchestratore` presenti in `.opencode/agents/`, `default_agent` configurato, sei comandi slash in `.opencode/commands/` e `AGENTS.md` aggiornato; le checkbox A+1-A+8 sono state spuntate a cura dell'utente al completamento della Fase A+.
 
 ---
 

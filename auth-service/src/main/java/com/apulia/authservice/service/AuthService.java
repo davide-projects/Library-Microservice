@@ -58,12 +58,6 @@ public class AuthService {
         this.securityAuditRecorder = securityAuditRecorder;
     }
 
-    /**
-     * Autentica utente e password e rilascia una coppia di token.
-     *
-     * <p>Il refresh viene registrato subito: senza riga su database non sarebbe
-     * ne' ruotabile ne' revocabile.</p>
-     */
     public TokenPair login(String username, String rawPassword) {
         User user = users.findByUsername(username).orElse(null);
 
@@ -81,17 +75,6 @@ public class AuthService {
         return pair;
     }
 
-    /**
-     * Ruota il refresh token: il vecchio viene revocato, il nuovo registrato.
-     *
-     * <p>Rotazione stretta (D-A7-3): non esiste tolleranza per un secondo uso del
-     * token appena ruotato. Il riuso segue D-A7-4 e chiude tutti i refresh attivi
-     * dell'utente.</p>
-     *
-     * <p>{@code noRollbackFor} e' indispensabile: la cascata di revoca deve essere
-     * committata anche se subito dopo lanciamo {@link TokenReuseException} per
-     * produrre il 401.</p>
-     */
     @Transactional(noRollbackFor = TokenReuseException.class)
     public TokenPair refresh(String refreshToken) {
         TokenClaims claims = tokenProvider.parse(refreshToken, TokenType.REFRESH)
@@ -117,14 +100,6 @@ public class AuthService {
         return pair;
     }
 
-    /**
-     * Chiude la sessione: blacklist dell'access token e, se presente, revoca del
-     * refresh (D-A7-5).
-     *
-     * <p>Idempotente: ripetere la chiamata con gli stessi token non produce errori.
-     * Un refresh non valido nel body viene ignorato di proposito, perche' il logout
-     * deve riuscire anche quando il client ha gia' perso il refresh.</p>
-     */
     public void logout(String accessToken, String refreshToken) {
         TokenClaims access = tokenProvider.parse(accessToken, TokenType.ACCESS)
                 .orElseThrow(InvalidTokenException::new);
@@ -139,7 +114,6 @@ public class AuthService {
         }
     }
 
-    /** Emette la coppia; i ruoli viaggiano solo nell'access token. */
     private TokenPair issuePair(User user) {
         List<String> roles = user.getRoles().stream()
                 .map(Role::getName)

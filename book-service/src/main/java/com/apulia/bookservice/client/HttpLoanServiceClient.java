@@ -15,6 +15,9 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.Duration;
 
+/**
+ * Client REST del loan-service usato dal book-service per verificare prestiti attivi.
+ */
 @Component
 public class HttpLoanServiceClient implements LoanServiceClient {
 

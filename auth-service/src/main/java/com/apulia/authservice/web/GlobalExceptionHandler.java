@@ -70,7 +70,6 @@ public class GlobalExceptionHandler {
 
     /**
      * Rete di sicurezza per tutto il resto.
-     *
      * <p>Se l'eccezione e' gia' un {@link ErrorResponse} di Spring (405, 415, 404...)
      * ne conserviamo lo status: senza questo controllo il gestore generico
      * trasformerebbe ogni errore del framework in 500.</p>

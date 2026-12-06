@@ -29,7 +29,6 @@ public class LoanService {
         this.memberServiceClient = memberServiceClient;
     }
 
-    // GET ALL
     @Transactional(readOnly = true)
     public List<Loan> getAllLoans() {
         return getAllLoans(false);
@@ -40,7 +39,6 @@ public class LoanService {
         return loanRepository.findAllForVisibility(includeDeleted);
     }
 
-    // GET BY ID
     @Transactional(readOnly = true)
     public Loan getLoanById(Integer id) {
         return getLoanById(id, false);
@@ -73,9 +71,6 @@ public class LoanService {
         );
     }
 
-
-
-    // CREATE MULTIPLE LOANS
     @Transactional
     public List<Loan> createLoans(LoanRequestDTO request) {
 
@@ -96,7 +91,6 @@ public class LoanService {
         return loanRepository.save(loan);
     }
 
-    // RETURN BOOK
     @Transactional
     public Loan returnBook(Integer id) {
         Loan loan = getLoanById(id);
@@ -117,13 +111,10 @@ public class LoanService {
         loanRepository.save(loan);
     }
 
-    // CHECK IF BOOK IS ALREADY LOANED
     public boolean isBookAlreadyLoaned(Integer bookId) {
         return loanRepository.findByBookIdAndReturnDateIsNullAndDeletedAtIsNull(bookId).isPresent();
     }
 
-
-    // VALIDATION HELPERS
     private void validateRequest(LoanRequestDTO request) {
         if (request.getBookIds() == null || request.getBookIds().isEmpty()) {
             throw new ValidationException("Book list cannot be empty");

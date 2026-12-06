@@ -22,9 +22,6 @@ public class BookController {
         this.bookService = bookService;
     }
 
-    // -------------------------
-    // MAPPER
-    // -------------------------
     private BookDTO toDTO(Book book) {
         return new BookDTO(
                 book.getId(),
@@ -42,9 +39,6 @@ public class BookController {
         );
     }
 
-    // -------------------------
-    // GET ALL
-    // -------------------------
     @GetMapping
     @PreAuthorize("hasRole('ADMIN') or (!#p0 and hasRole('USER'))")
     public ResponseEntity<List<BookDTO>> getAllBooks(
@@ -57,9 +51,6 @@ public class BookController {
         return ResponseEntity.ok(dtos);
     }
 
-    // -------------------------
-    // GET BY ID
-    // -------------------------
     @GetMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN') or (!#p1 and hasRole('USER'))")
     public ResponseEntity<BookDTO> getBookById(
@@ -68,9 +59,6 @@ public class BookController {
         return ResponseEntity.ok(toDTO(bookService.getBookById(id, includeDeleted)));
     }
 
-    // -------------------------
-    // CREATE
-    // -------------------------
     @PostMapping
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<BookDTO> addBook(@Valid @RequestBody BookDTO dto) {
@@ -79,9 +67,6 @@ public class BookController {
         return ResponseEntity.created(location).body(toDTO(saved));
     }
 
-    // -------------------------
-    // UPDATE (PUT)
-    // -------------------------
     @PutMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<BookDTO> updateBook(
@@ -92,9 +77,6 @@ public class BookController {
         return ResponseEntity.ok(toDTO(updated));
     }
 
-    // -------------------------
-    // PARTIAL UPDATE (PATCH)
-    // -------------------------
     @PatchMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<BookDTO> patchBook(
@@ -105,9 +87,6 @@ public class BookController {
         return ResponseEntity.ok(toDTO(updated));
     }
 
-    // -------------------------
-    // DELETE
-    // -------------------------
     @DeleteMapping("/{id}")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<Void> deleteBook(@PathVariable("id") int id) {
@@ -115,9 +94,6 @@ public class BookController {
         return ResponseEntity.noContent().build();
     }
 
-    // -------------------------
-    // SEARCH
-    // -------------------------
     @GetMapping("/search")
     @PreAuthorize("hasRole('ADMIN') or (!#p2 and hasRole('USER'))")
     public ResponseEntity<List<BookDTO>> searchBooks(

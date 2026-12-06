@@ -17,12 +17,7 @@ import java.util.Optional;
 
 /**
  * Propaga l'identita' ai servizi tramite gli header {@code X-User-*}.
- *
- * <p>Gli header inviati dal client vengono sempre rimossi: se il bearer non e' un access
- * token valido la richiesta prosegue senza identita'. Gli header sono metadati, la fonte
- * di verita' resta il token che ogni servizio rivalida.</p>
- *
- * <p>Gira dopo il resource server JWT del gateway, che ha gia' respinto i token non validi.</p>
+ * Gli header inviati dal client vengono rimossi e riscritti dal token validato dal gateway.
  */
 @Component
 @Order(10)

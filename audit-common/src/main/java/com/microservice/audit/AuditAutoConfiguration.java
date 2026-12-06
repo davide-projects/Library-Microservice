@@ -15,10 +15,7 @@ import org.hibernate.envers.AuditReaderFactory;
 
 /**
  * Enables JPA auditing for every service that puts {@code audit-common} on the classpath.
- *
- * <p>Nothing has to be annotated in the services: the dependency provides both the
- * {@link AuditingEntityListener} wiring and the {@link AuditorAware} backed by the request
- * identity. The bean can be replaced by declaring another {@code AuditorAware}.</p>
+ * Provides {@link AuditingEntityListener} wiring and {@link AuditorAware} backed by the request identity.
  */
 @AutoConfiguration(after = {HibernateJpaAutoConfiguration.class, IdentityAutoConfiguration.class})
 @ConditionalOnClass({AuditingEntityListener.class, EntityManager.class})

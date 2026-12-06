@@ -14,15 +14,8 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 import java.time.Instant;
 
 /**
- * Base class for persisted entities that must record who created and updated them, and when.
- *
- * <p>The four fields are managed by Spring Data JPA auditing through
- * {@link AuditingEntityListener} and have no setters, so business code cannot forge the audit
- * trail. The author comes from {@link SecurityAuditorAware}, which resolves the current request
- * identity.</p>
- *
- * <p>The fields are internal bookkeeping, not part of the REST contract: they are ignored by
- * Jackson and exposed only by the dedicated audit endpoints.</p>
+ * Base class for persisted entities that record who created and updated them, and when.
+ * Fields are managed by Spring Data JPA auditing and ignored by Jackson.
  */
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
@@ -49,7 +42,6 @@ public abstract class AuditableEntity {
     private Instant deletedAt;
 
     protected AuditableEntity() {
-        // Required by JPA
     }
 
     @JsonIgnore

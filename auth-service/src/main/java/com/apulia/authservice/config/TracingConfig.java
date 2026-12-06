@@ -5,8 +5,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * Registra il filtro di tracing (lettura header B3 in ingresso + popolamento MDC)
- * su tutte le URL dell'auth-service (Fase D2).
+ * Registra i filtri di tracing e request-logging su tutte le URL dell'auth-service.
  */
 @Configuration
 public class TracingConfig {
@@ -22,6 +21,20 @@ public class TracingConfig {
         registration.setFilter(filter);
         registration.addUrlPatterns("/*");
         registration.setOrder(1);
+        return registration;
+    }
+
+    @Bean
+    public RequestLoggingFilter requestLoggingFilter() {
+        return new RequestLoggingFilter();
+    }
+
+    @Bean
+    public FilterRegistrationBean<RequestLoggingFilter> requestLoggingFilterRegistration(RequestLoggingFilter filter) {
+        FilterRegistrationBean<RequestLoggingFilter> registration = new FilterRegistrationBean<>();
+        registration.setFilter(filter);
+        registration.addUrlPatterns("/*");
+        registration.setOrder(2);
         return registration;
     }
 }

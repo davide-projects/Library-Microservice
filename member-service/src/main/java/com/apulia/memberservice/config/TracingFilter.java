@@ -10,9 +10,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * Legge gli header B3 (traceId/spanId) in ingresso dalla richiesta HTTP e li
- * popola nel MDC, cosi' che i log JSON (Fase D1) contengano i campi di tracing
- * e l'interceptor di uscita possa propagarli ai servizi downstream (Fase D2).
+ * Legge gli header B3 (traceId/spanId) in ingresso e li popola nel MDC.
  */
 public class TracingFilter extends OncePerRequestFilter {
 

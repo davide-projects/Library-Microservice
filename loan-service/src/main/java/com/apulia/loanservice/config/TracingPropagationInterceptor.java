@@ -9,10 +9,7 @@ import org.springframework.http.client.ClientHttpResponse;
 import java.io.IOException;
 
 /**
- * Propaga traceId e spanId (formato B3) dal MDC della richiesta corrente
- * alle chiamate REST in uscita verso book-service e member-service.
- * Il MDC e' popolato dal filtro {@link TracingFilter} che legge gli header
- * B3 in ingresso dal gateway (Fase D2).
+ * Propaga traceId e spanId (formato B3) dal MDC alle chiamate REST in uscita.
  */
 public class TracingPropagationInterceptor implements ClientHttpRequestInterceptor {
 
