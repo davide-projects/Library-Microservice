@@ -41,6 +41,11 @@
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-autoconfigure</artifactId>
         </dependency>
+        <!-- Logging strutturato JSON (Fase D1) -->
+        <dependency>
+            <groupId>net.logstash.logback</groupId>
+            <artifactId>logstash-logback-encoder</artifactId>
+        </dependency>
 
         <!-- Le colonne di audit non fanno parte dei payload REST: la libreria le
              marca come ignorate da Jackson. I servizi web hanno gia' Jackson. -->

@@ -69,7 +69,7 @@ Piano di lavoro ordinato in un flusso pulito e modulare per completare il backen
 
 ## Fase D — Logging (JSON nei container)
 
-- [ ] D1. `logstash-logback-encoder` in tutti i moduli + `logback-spring.xml` con pattern JSON.
+- [x] D1. `logstash-logback-encoder` in tutti i moduli + `logback-spring.xml` con pattern JSON.
 - [ ] D2. Micrometer Tracing + bridge; propagazione `traceId` / `spanId` dal gateway ai servizi (WebClient/RestTemplate).
 - [ ] D3. Filtro di request-logging (metodo, path, status, latenza, `userId`, `traceId`).
 - [ ] D4. Masking dei dati sensibili (phone, secret, credenziali) nei log.
