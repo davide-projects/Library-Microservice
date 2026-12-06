@@ -1,0 +1,11 @@
+# ===========================
+# PROFILE: prod
+# Livelli di log restrittivi per produzione
+# ===========================
+
+logging:
+  level:
+    root: WARN
+    org.springframework: WARN
+    com.apulia: WARN
+    com.microservice: WARN

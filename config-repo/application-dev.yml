@@ -1,0 +1,11 @@
+# ===========================
+# PROFILE: dev
+# Livelli di log verbosi per sviluppo e debug locale
+# ===========================
+
+logging:
+  level:
+    root: INFO
+    org.springframework: INFO
+    com.apulia: DEBUG
+    com.microservice: DEBUG

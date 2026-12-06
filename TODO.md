@@ -73,7 +73,7 @@ Piano di lavoro ordinato in un flusso pulito e modulare per completare il backen
 - [x] D2. Micrometer Tracing + bridge; propagazione `traceId` / `spanId` dal gateway ai servizi (WebClient/RestTemplate).
 - [x] D3. Filtro di request-logging (metodo, path, status, latenza, `userId`, `traceId`).
 - [x] D4. Masking dei dati sensibili (phone, secret, credenziali) nei log.
-- [ ] D5. Livelli di log per ambiente via `config-repo` (attuale `root: WARN`).
+- [x] D5. Livelli di log per ambiente via `config-repo` (attuale `root: WARN`).
 - [ ] D6. **Unit test**: presenza dei campi strutturati, masking applicato, propagazione del `traceId`.
 
 ---
