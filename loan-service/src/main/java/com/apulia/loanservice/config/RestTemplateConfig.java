@@ -21,7 +21,7 @@ public class RestTemplateConfig {
         return builder
                 .connectTimeout(Duration.ofSeconds(2))
                 .readTimeout(Duration.ofSeconds(3))
-                .additionalInterceptors(bearerTokenForwardingInterceptor)
+                .additionalInterceptors(bearerTokenForwardingInterceptor, new TracingPropagationInterceptor())
                 .build();
     }
 

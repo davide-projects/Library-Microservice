@@ -62,6 +62,7 @@
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
+
 		<!-- Logging strutturato JSON (Fase D1) -->
 		<dependency>
 			<groupId>net.logstash.logback</groupId>

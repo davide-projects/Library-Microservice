@@ -6,7 +6,7 @@
 
     <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
         <encoder class="net.logstash.logback.encoder.LogstashEncoder">
-            <customFields>{"app":"apulia-library","service":"${spring.application.name:}","environment":"${ENVIRONMENT:-dev}"}</customFields>
+            <customFields>{"app":"apulia-library","environment":"dev"}</customFields>
             <includeMdcKeyName>traceId</includeMdcKeyName>
             <includeMdcKeyName>spanId</includeMdcKeyName>
             <includeMdcKeyName>userId</includeMdcKeyName>

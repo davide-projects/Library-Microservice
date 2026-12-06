@@ -1,5 +1,6 @@
 package com.apulia.bookservice.client;
 
+import com.apulia.bookservice.config.TracingPropagationInterceptor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.http.HttpHeaders;
@@ -37,7 +38,7 @@ public class HttpLoanServiceClient implements LoanServiceClient {
         this.restTemplate = builder
                 .connectTimeout(Duration.ofSeconds(2))
                 .readTimeout(Duration.ofSeconds(3))
-                .additionalInterceptors(bearerTokenForwardingInterceptor)
+                .additionalInterceptors(bearerTokenForwardingInterceptor, new TracingPropagationInterceptor())
                 .build();
     }
 
