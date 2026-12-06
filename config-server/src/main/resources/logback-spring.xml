@@ -17,19 +17,8 @@
             <includeMdcKeyName>path</includeMdcKeyName>
             <includeMdcKeyName>status</includeMdcKeyName>
             <includeMdcKeyName>latencyMs</includeMdcKeyName>
-            <maskedKeyName>phone</maskedKeyName>
-            <maskedKeyName>secret</maskedKeyName>
-            <maskedKeyName>password</maskedKeyName>
-            <maskedKeyName>token</maskedKeyName>
-            <maskedKeyName>authorization</maskedKeyName>
-            <maskedKeyName>jwt</maskedKeyName>
-            <maskedKeyName>credential</maskedKeyName>
-            <maskedKeyName>refreshToken</maskedKeyName>
-            <maskedKeyName>accessToken</maskedKeyName>
-            <maskedKeyName>apiKey</maskedKeyName>
-            <maskedValuePattern>\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b</maskedValuePattern>
-            <maskedValuePattern>Bearer\s+[A-Za-z0-9\-_=]+\.[A-Za-z0-9\-_=]+\.[A-Za-z0-9\-_=]+</maskedValuePattern>
-            <maskedValuePattern>\b(?:\+\d{1,3}[-.\s]?)?\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b</maskedValuePattern>
+            <maskedKeyNames>phone,secret,password,token,authorization,jwt,credential,refreshToken,accessToken,apiKey</maskedKeyNames>
+            <maskedValuePatterns>\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b,Bearer\s+[A-Za-z0-9\-_=]+\.[A-Za-z0-9\-_=]+\.[A-Za-z0-9\-_=]+,\b(?:\+\d{1,3}[-.\s]?)?\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b</maskedValuePatterns>
             <maskedReplacement>***MASKED***</maskedReplacement>
             <fieldNames>
                 <timestamp>@timestamp</timestamp>

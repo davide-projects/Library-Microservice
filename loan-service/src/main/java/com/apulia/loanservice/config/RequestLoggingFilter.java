@@ -27,13 +27,13 @@ public class RequestLoggingFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
                                     FilterChain filterChain) throws ServletException, IOException {
+        MDC.put(MDC_METHOD, request.getMethod());
+        MDC.put(MDC_PATH, request.getRequestURI());
         long startTime = System.currentTimeMillis();
         try {
             filterChain.doFilter(request, response);
         } finally {
             long latency = System.currentTimeMillis() - startTime;
-            MDC.put(MDC_METHOD, request.getMethod());
-            MDC.put(MDC_PATH, request.getRequestURI());
             MDC.put(MDC_STATUS, String.valueOf(response.getStatus()));
             MDC.put(MDC_LATENCY, String.valueOf(latency));
             try {

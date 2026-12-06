@@ -3,8 +3,10 @@ package com.apulia.apigateway.config;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-import org.springframework.cloud.gateway.filter.GatewayFilter;
-import org.springframework.cloud.gateway.filter.factory.AbstractGatewayFilterFactory;
+import org.springframework.cloud.gateway.filter.GatewayFilterChain;
+import org.springframework.cloud.gateway.filter.GlobalFilter;
+import org.springframework.core.Ordered;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
@@ -14,7 +16,8 @@ import reactor.core.publisher.Mono;
  * latenza, userId e traceId per ogni richiesta inoltrata (Fase D3).
  */
 @Component
-public class RequestLoggingGlobalFilter extends AbstractGatewayFilterFactory<RequestLoggingGlobalFilter.Config> {
+@Order(Ordered.HIGHEST_PRECEDENCE + 20)
+public class RequestLoggingGlobalFilter implements GlobalFilter, Ordered {
 
     private static final Logger logger = LoggerFactory.getLogger(RequestLoggingGlobalFilter.class);
 
@@ -23,32 +26,28 @@ public class RequestLoggingGlobalFilter extends AbstractGatewayFilterFactory<Req
     private static final String MDC_STATUS = "status";
     private static final String MDC_LATENCY = "latencyMs";
 
-    public RequestLoggingGlobalFilter() {
-        super(Config.class);
+    @Override
+    public int getOrder() {
+        return Ordered.HIGHEST_PRECEDENCE + 20;
     }
 
     @Override
-    public GatewayFilter apply(Config config) {
-        return (exchange, chain) -> {
-            long startTime = System.currentTimeMillis();
-            return chain.filter(exchange).doAfterTerminate(() -> {
-                long latency = System.currentTimeMillis() - startTime;
-                MDC.put(MDC_METHOD, exchange.getRequest().getMethod().name());
-                MDC.put(MDC_PATH, exchange.getRequest().getURI().getPath());
-                MDC.put(MDC_STATUS, String.valueOf(exchange.getResponse().getStatusCode().value()));
-                MDC.put(MDC_LATENCY, String.valueOf(latency));
-                try {
-                    logger.info("request completed");
-                } finally {
-                    MDC.remove(MDC_METHOD);
-                    MDC.remove(MDC_PATH);
-                    MDC.remove(MDC_STATUS);
-                    MDC.remove(MDC_LATENCY);
-                }
-            });
-        };
-    }
-
-    public static class Config {
+    public Mono<Void> filter(ServerWebExchange exchange, GatewayFilterChain chain) {
+        MDC.put(MDC_METHOD, exchange.getRequest().getMethod().name());
+        MDC.put(MDC_PATH, exchange.getRequest().getURI().getPath());
+        long startTime = System.currentTimeMillis();
+        return chain.filter(exchange).doAfterTerminate(() -> {
+            long latency = System.currentTimeMillis() - startTime;
+            MDC.put(MDC_STATUS, String.valueOf(exchange.getResponse().getStatusCode().value()));
+            MDC.put(MDC_LATENCY, String.valueOf(latency));
+            try {
+                logger.info("request completed");
+            } finally {
+                MDC.remove(MDC_METHOD);
+                MDC.remove(MDC_PATH);
+                MDC.remove(MDC_STATUS);
+                MDC.remove(MDC_LATENCY);
+            }
+        });
     }
 }
