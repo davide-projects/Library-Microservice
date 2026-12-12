@@ -166,6 +166,21 @@ services:
     networks:
       - library-network
 
+  audit-service:
+    build:
+      context: ./audit-service
+    image: audit-service
+    container_name: audit-service
+    environment:
+      SPRING_DATA_MONGODB_URI: ${MONGODB_URI}
+    depends_on:
+      config-server:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    networks:
+      - library-network
+
 volumes:
   mysql-data:
   mongo-data:
