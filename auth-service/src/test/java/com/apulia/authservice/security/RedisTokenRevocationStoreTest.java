@@ -19,6 +19,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
@@ -179,5 +180,53 @@ class RedisTokenRevocationStoreTest {
         RedisTokenRevocationStore store = new RedisTokenRevocationStore(redis);
         assertThat(store.isAccessTokenRevoked("access-1")).isTrue();
         assertThat(store.isAccessTokenRevoked("missing")).isFalse();
+    }
+
+    /* ------------------------------------------------------------------ */
+    // Fallback: Redis non disponibile
+
+    @Test
+    void findRefreshTokenReturnsEmptyWhenRedisIsDown() {
+        RedisOperations<String, String> redis = mock(RedisOperations.class);
+        HashOperations<String, Object, Object> hash = mock(HashOperations.class);
+        when(redis.opsForHash()).thenReturn(hash);
+        when(hash.entries(anyString())).thenThrow(new RuntimeException("redis down"));
+
+        RedisTokenRevocationStore store = new RedisTokenRevocationStore(redis);
+        assertThat(store.findRefreshToken("any-jti")).isEmpty();
+    }
+
+    @Test
+    void isAccessTokenRevokedReturnsFalseWhenRedisIsDown() {
+        RedisOperations<String, String> redis = mock(RedisOperations.class);
+        when(redis.hasKey(anyString())).thenThrow(new RuntimeException("redis down"));
+
+        RedisTokenRevocationStore store = new RedisTokenRevocationStore(redis);
+        assertThat(store.isAccessTokenRevoked("any-jti")).isFalse();
+    }
+
+    @Test
+    void revokeAccessTokenDoesNotThrowWhenRedisIsDown() {
+        RedisOperations<String, String> redis = mock(RedisOperations.class);
+        ValueOperations<String, String> value = mock(ValueOperations.class);
+        when(redis.opsForValue()).thenReturn(value);
+        doThrow(new RuntimeException("redis down")).when(value).set(anyString(), anyString());
+
+        RedisTokenRevocationStore store = new RedisTokenRevocationStore(redis);
+        // non deve lanciare eccezione: fallback attivo
+        store.revokeAccessToken("any-jti", EXPIRES_AT);
+    }
+
+    @Test
+    void registerRefreshTokenDoesNotThrowWhenRedisIsDown() {
+        RedisOperations<String, String> redis = mock(RedisOperations.class);
+        HashOperations<String, Object, Object> hash = mock(HashOperations.class);
+        SetOperations<String, String> set = mock(SetOperations.class);
+        when(redis.opsForHash()).thenReturn(hash);
+        when(redis.opsForSet()).thenReturn(set);
+        doThrow(new RuntimeException("redis down")).when(hash).put(anyString(), anyString(), anyString());
+
+        RedisTokenRevocationStore store = new RedisTokenRevocationStore(redis);
+        store.registerRefreshToken("any-jti", 7, EXPIRES_AT);
     }
 }
