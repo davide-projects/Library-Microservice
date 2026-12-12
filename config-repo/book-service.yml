@@ -1,6 +1,12 @@
 server:
   port: 8081
 
+spring:
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+
 microservices:
   loan-service:
     url: http://loan-service:8083/loans

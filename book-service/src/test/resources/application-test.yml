@@ -15,6 +15,10 @@ spring:
   security:
     basic:
       enabled: false
+  cache:
+    type: none
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.data.redis.RedisAutoConfiguration
 
 microservices:
   loan-service:
