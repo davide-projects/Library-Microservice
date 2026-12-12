@@ -2,6 +2,8 @@ spring:
   jpa:
     open-in-view: false
   data:
+    mongodb:
+      uri: ${MONGODB_URI}
     redis:
       host: ${REDIS_HOST:redis}
       port: ${REDIS_PORT:6379}
