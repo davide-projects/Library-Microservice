@@ -51,10 +51,15 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/library_audit}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      AUTH_TOKEN_REVOCATION_STORE: redis
     depends_on:
       config-server:
         condition: service_healthy
       mysql-db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     networks:
       - library-network

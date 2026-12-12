@@ -1,9 +1,17 @@
 spring:
   jpa:
     open-in-view: false
+  data:
+    redis:
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
 
 server:
   port: 8084
+
+auth:
+  token:
+    revocation-store: db
 
 security:
   jwt:

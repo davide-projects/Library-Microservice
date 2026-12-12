@@ -4,6 +4,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 
 import com.apulia.authservice.model.RefreshToken;
@@ -24,8 +25,11 @@ import com.apulia.authservice.repository.UserRepository;
  * <p>Tutti i metodi lavorano dentro la transazione aperta da {@code AuthService}
  * e sfruttano il dirty checking: nessun {@code save} superfluo sulle entity
  * gia' caricate.</p>
+ *
+ * <p>Attivo per default; si disattiva quando {@code auth.token.revocation-store=redis}.</p>
  */
 @Component
+@ConditionalOnProperty(name = "auth.token.revocation-store", havingValue = "db", matchIfMissing = true)
 public class DbTokenRevocationStore implements TokenRevocationStore {
 
     private final RefreshTokenRepository refreshTokens;
