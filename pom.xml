@@ -13,6 +13,7 @@
         <module>identity-common</module>
         <module>audit-common</module>
         <module>security-audit</module>
+        <module>audit-service</module>
         <module>config-server</module>
         <module>book-service</module>
         <module>member-service</module>

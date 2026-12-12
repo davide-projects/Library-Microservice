@@ -51,10 +51,15 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${MYSQL_PASSWORD}
       JWT_SECRET: ${JWT_SECRET}
       MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/library_audit}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: "6379"
+      AUTH_TOKEN_REVOCATION_STORE: redis
     depends_on:
       config-server:
         condition: service_healthy
       mysql-db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     networks:
       - library-network
@@ -133,8 +138,58 @@ services:
     networks:
       - library-network
 
+  mongo:
+    image: mongo:7
+    container_name: mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.runCommand({ ping: 1 }).ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - library-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - library-network
+
+  audit-service:
+    build:
+      context: ./audit-service
+    image: audit-service
+    container_name: audit-service
+    environment:
+      SPRING_DATA_MONGODB_URI: ${MONGODB_URI}
+    depends_on:
+      config-server:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    networks:
+      - library-network
+
 volumes:
   mysql-data:
+  mongo-data:
+  redis-data:
 
 networks:
   library-network:
