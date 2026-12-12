@@ -28,6 +28,16 @@ ratelimit:
   refill-tokens: 10
   refill-seconds: 60
 
+# Valutazione migrazione Bucket4j su Redis (Fase E4).
+# Disattivato di default: il rate limiting resta sulla mappa locale di
+# RateLimiterFilter. Attivare con enabled=true solo dopo aver integrato
+# bucket4j-redis e riscritto parzialmente il filter.
+bucket4j:
+  redis:
+    enabled: false
+    host: ${REDIS_HOST:redis}
+    port: ${REDIS_PORT:6379}
+
 management:
   endpoints:
     web:

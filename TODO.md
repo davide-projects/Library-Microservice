@@ -83,7 +83,7 @@ Piano di lavoro ordinato in un flusso pulito e modulare per completare il backen
 - [x] E1. `docker-compose.yml`: container `mongo` e `redis` (volumi, healthcheck, `library-network`).
 - [x] E2. Nuovo `audit-service` su MongoDB per documenti audit/eventi append-only + endpoint ADMIN di ricerca.
 - [x] E3. Redis in `auth-service`/gateway: blacklist JWT, refresh token, sessioni.
-- [ ] E4. Redis per cache catalogo (`book-service`, opzionale) e valutazione migrazione Bucket4j a store Redis (`bucket4j-redis`).
+- [x] E4. Redis per cache catalogo (`book-service`, opzionale) e valutazione migrazione Bucket4j a store Redis (`bucket4j-redis`).
 - [ ] E5. `config-repo`: `spring.data.mongodb.*` e `spring.data.redis.*`.
 - [ ] E6. **Unit test**: persistenza/lettura documenti Mongo, blacklist/refresh su Redis, fallback se Redis non disponibile.
 

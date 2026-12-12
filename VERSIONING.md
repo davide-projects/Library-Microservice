@@ -83,3 +83,35 @@ git checkout backup
 git merge prod
 git push origin backup
 ```
+
+### Separazione release backend e frontend
+
+Quando sarà introdotto il frontend, le release vanno distinte per dominio così da non sovrapporre versioni sullo stesso tag. Si usa il prefisso di dominio nel tag:
+
+| Dominio | Prefisso tag | Esempio tag | Esempio titolo release GitHub |
+|---|---|---|---|
+| Backend | `backend-` | `backend-v1.0.0` | `Backend v1.0.0` |
+| Frontend | `frontend-` | `frontend-v1.0.0` | `Frontend v1.0.0` |
+
+Placeholder per la release frontend (da applicare quando il frontend sarà pronto):
+
+```bash
+# Backend (già in uso, lasciarlo invariato per v1.0.0 già pubblicato)
+git checkout prod
+git merge dev
+git tag -a backend-vX.Y.Z -m "Backend vX.Y.Z"
+git push origin prod --tags
+
+# Frontend (placeholder, da attivare al primo rilascio frontend)
+git checkout prod
+git merge dev
+git tag -a frontend-vX.Y.Z -m "Frontend vX.Y.Z"
+git push origin prod --tags
+
+# Sincronizzazione backup (entrambe)
+git checkout backup
+git merge prod
+git push origin backup
+```
+
+Regola: non riusare mai lo stesso tag `vX.Y.Z` senza prefisso per due domini diversi; il tag `v1.0.0` già pubblicato resta come release backend storica.
